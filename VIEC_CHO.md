@@ -154,3 +154,12 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
 - 21:51 Boss đính chính: là hàng `£ ° × ÷ ± ≈ ≠ ≤ ≥ …` ở trang #+= (không phải hàng số).
 - Thiết kế chốt: 10 phím hàng này nền xanh rất nhạt `#E8F5EC`, ký hiệu màu xanh Enter `#2E9E57`; bấm xuống nền `#C9E8D3`. Hàng khác giữ trắng → nhìn vào biết ngay hàng riêng của Tài Chính Xanh.
 - 21:55 Boss: "sửa file" → #12 + #13. Hàng dưới chia 1,25·1·1·4·1·1,75 (giữ VI, 🎤, "." nên Space 40%, Enter 17,5% — không đạt 48%/23% của iPhone vì iPhone ít phím hơn).
+
+## 14. Phím hơi nhỏ, khó nhìn — cho to hơn chút (16/12 01:43) — ✅ ĐÃ SỬA 16/12 01:50 (v1.0.15)
+- Hiện trạng v1.0.14: phím cao ~40dp (máy phổ thông; v1.0.13 là 52dp), chữ cái 22dp, phím đặc biệt 15dp, khe ngang 14% bước phím.
+- Thiết kế chốt (Boss dặn không hỏi):
+  - phím cao hơn ~15%: tỷ lệ cao/rộng 1,19 → 1,38 (≈ 46dp), giới hạn 40–58dp
+  - phím rộng hơn chút: khe ngang 14% → 11% bước phím (mặt phím rộng thêm ~3%), khe dọc giữ cảm giác thoáng
+  - chữ to hơn: chữ cái 22 → 25dp, ?123 / ABC / VI / #+= 15 → 16dp đậm, số và ký hiệu 25dp
+  - thêm trong app GoTat mục **Cỡ phím** (thanh trượt 90% – 130%, mặc định 100%) → Boss tự chỉnh to nhỏ tức thì, khỏi chờ build.
+- 01:44 Boss: "sửa file" → làm đúng thiết kế đã chốt (phím ~48dp trên máy phổ thông).

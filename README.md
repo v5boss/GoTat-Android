@@ -53,3 +53,9 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 
 ### 15/12 · Cỡ phím kiểu iPhone + hàng phép tính xanh (v1.0.14)
 - **BanPhimView.java**: cỡ phím tính theo bề ngang máy với tỷ lệ đo từ iPhone: khe ngang 14% bước phím, phím cao 1,19 × bề rộng (giới hạn 38–54dp), khe dọc 1,85 × khe ngang, lề ½ khe; ⇧ ⌫ #+= 123 hẹp 1,165 phím, khe tới phím chữ rộng; hàng dưới 1,25·1·1·4·1·1,75; vùng chạm phủ cả khe (không chỗ chết). Hàng `£ ° × ÷ ± ≈ ≠ ≤ ≥ …` nền xanh nhạt, ký hiệu xanh Enter. Bản cũ: `NhatKy/truoc_cophim_15-12/`.
+
+### 16/12 · Phím to hơn + thanh Cỡ phím (v1.0.15)
+- **BanPhimView.java**: khe ngang 11% bước phím, phím cao 1,38 × bề rộng (40–58dp) × cỡ phím; chữ cái / số 25dp, phím đặc biệt 16dp đậm, phím cách 14 / 12,5dp, micro to hơn — tất cả nhân theo cỡ phím. Hàm `datCo()`.
+- **GoTatIME.java**: đọc `coPhim` (%) mỗi lần mở bàn phím.
+- **CaiDatActivity.java**: thanh trượt "Cỡ phím" 90–130% (bước 5%) ở mục Tuỳ chọn.
+- Bản cũ: `NhatKy/truoc_tophim_16-12/`.

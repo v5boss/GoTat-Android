@@ -60,6 +60,8 @@ public class BanPhimView extends View {
     // kích thước theo tỷ lệ bàn phím iPhone (đo từ ảnh Boss gửi), tính lại theo bề ngang máy:
     // bước phím = ngang/10 · khe ngang = 14% bước · phím cao = 1,19 × bề rộng phím · khe dọc = 1,85 × khe ngang
     private float khe, caoPhim, kheDoc, leTren, bo;
+    private float tl = 1f;            // cỡ phím Boss chỉnh trong app GoTat (0,9 – 1,3)
+    private float rongMan = 0;
 
     // ---- kéo phím cách để dời con trỏ ----
     private final float[] spaceX = new float[10];     // x lúc bắt đầu / lần dời gần nhất, theo từng ngón
@@ -222,11 +224,22 @@ public class BanPhimView extends View {
         setMeasuredDimension(w, hgt);
     }
 
-    /** tính cỡ phím theo bề ngang (tỷ lệ iPhone); xoay ngang thì giới hạn chiều cao cho khỏi to quá */
+    /** cỡ phím 90–130% (thanh trượt trong app GoTat) */
+    public void datCo(float tiLe) {
+        tiLe = Math.max(0.9f, Math.min(1.3f, tiLe));
+        if (Math.abs(tiLe - tl) < 0.001f) return;
+        tl = tiLe;
+        if (rongMan > 0) tinhCo(rongMan);
+        requestLayout();
+        invalidate();
+    }
+
+    /** tính cỡ phím theo bề ngang (khung kiểu iPhone, phím to hơn cho dễ nhìn); xoay ngang thì giới hạn chiều cao */
     private void tinhCo(float w) {
+        rongMan = w;
         float buoc = w / 10f;
-        khe = buoc * 0.14f;
-        caoPhim = Math.max(38 * dp, Math.min(54 * dp, (buoc - khe) * 1.19f));
+        khe = buoc * 0.11f;
+        caoPhim = Math.max(40 * dp, Math.min(58 * dp, (buoc - khe) * 1.38f)) * tl;
         kheDoc = khe * 1.85f;
         leTren = kheDoc * 0.8f;
         bo = kheDoc * 0.8f;
@@ -300,7 +313,7 @@ public class BanPhimView extends View {
         if (sang <= 0) {
             nen.setColor(bam ? 0xFFB4BAC2 : 0xFFD0D4DA);
             c.drawRoundRect(p.o, r, r, nen);
-            veMic(c, p.o.centerX(), p.o.centerY(), 13 * dp, 0xFF3C4043);
+            veMic(c, p.o.centerX(), p.o.centerY(), 14 * dp * tl, 0xFF3C4043);
             return;
         }
         float tho = micMo ? (float) (0.5 + 0.5 * Math.sin(SystemClock.uptimeMillis() / 380.0)) : 0;
@@ -310,7 +323,7 @@ public class BanPhimView extends View {
         c.drawRoundRect(oSang, r + lan, r + lan, nen);
         nen.setColor(tron(0xFFD0D4DA, micMo ? 0xFF2E9E57 : 0xFF5DB57E, sang));
         c.drawRoundRect(p.o, r, r, nen);
-        float co = 13 * dp * (1 + 0.06f * tho + 0.14f * muc);
+        float co = 14 * dp * tl * (1 + 0.06f * tho + 0.14f * muc);
         veMic(c, p.o.centerX(), p.o.centerY(), co, tron(0xFF3C4043, 0xFFFFFFFF, sang));
     }
 
@@ -345,28 +358,28 @@ public class BanPhimView extends View {
 
     private void veNhan(Canvas c, Phim p) {
         String t;
-        float co = 22 * dp;
+        float co = 25 * dp * tl;
         int mau = 0xFF202124;
         boolean dam = false;
         switch (p.ma) {
             case SHIFT: t = shift == 2 ? "⇪" : "⇧"; if (shift > 0) mau = 0xFF2E9E57; dam = shift > 0; break;
             case DEL: t = "⌫"; break;
-            case SO: t = trang == trangKH ? "123" : "?123"; co = 15 * dp; break;
-            case KH: t = "#+="; co = 15 * dp; break;
-            case CHU: t = "ABC"; co = 15 * dp; break;
-            case VE: t = tiengViet ? "VI" : "EN"; co = 15 * dp; dam = true; mau = tiengViet ? 0xFF2E9E57 : 0xFF5F6368; break;
+            case SO: t = trang == trangKH ? "123" : "?123"; co = 16 * dp * tl; dam = true; break;
+            case KH: t = "#+="; co = 16 * dp * tl; dam = true; break;
+            case CHU: t = "ABC"; co = 16 * dp * tl; dam = true; break;
+            case VE: t = tiengViet ? "VI" : "EN"; co = 16 * dp * tl; dam = true; mau = tiengViet ? 0xFF2E9E57 : 0xFF5F6368; break;
             case SPACE: {                 // 2 dòng: tên + số điện thoại
                 chu.setFakeBoldText(true);
-                chu.setTextSize(13 * dp);
+                chu.setTextSize(14 * dp * tl);
                 chu.setColor(0xFF2E9E57);         // cùng màu nền phím Enter
-                c.drawText("Tài Chính Xanh", p.o.centerX(), p.o.centerY() - 2 * dp, chu);
+                c.drawText("Tài Chính Xanh", p.o.centerX(), p.o.centerY() - 2 * dp * tl, chu);
                 chu.setFakeBoldText(false);
-                chu.setTextSize(11.5f * dp);
+                chu.setTextSize(12.5f * dp * tl);
                 chu.setColor(0xFF2E9E57);
-                c.drawText("0961.390.340", p.o.centerX(), p.o.centerY() + 13 * dp, chu);
+                c.drawText("0961.390.340", p.o.centerX(), p.o.centerY() + 14 * dp * tl, chu);
                 return;
             }
-            case ENTER: t = nhanEnter; co = nhanEnter.length() > 1 ? 14 * dp : 22 * dp; mau = 0xFFFFFFFF; dam = true; break;
+            case ENTER: t = nhanEnter; co = nhanEnter.length() > 1 ? 16 * dp * tl : 25 * dp * tl; mau = 0xFFFFFFFF; dam = true; break;
             default:
                 t = shift > 0 ? p.ma.toUpperCase() : p.ma;
                 if (p.xanh) mau = 0xFF2E9E57;

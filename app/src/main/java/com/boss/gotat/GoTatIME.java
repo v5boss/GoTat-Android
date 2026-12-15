@@ -86,6 +86,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         banPhim = new BanPhimView(this);
         banPhim.datNghe(this);
         banPhim.datTiengViet(bo.ch.tiengViet);
+        banPhim.datCo(Kho.tc(this).getInt("coPhim", 100) / 100f);
         return banPhim;
     }
 
@@ -95,6 +96,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         bo.du = Kho.lay(this);            // sửa danh sách ở màn cài đặt → đọc lại
         Kho.napCauHinh(this, bo.ch);
         bo.reset();
+        if (banPhim != null) banPhim.datCo(Kho.tc(this).getInt("coPhim", 100) / 100f);   // chỉnh cỡ phím → áp ngay lần mở sau
 
         int lop = info.inputType & InputType.TYPE_MASK_CLASS;
         int kieu = info.inputType & InputType.TYPE_MASK_VARIATION;

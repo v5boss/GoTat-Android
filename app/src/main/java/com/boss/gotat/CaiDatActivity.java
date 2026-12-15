@@ -22,6 +22,7 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -80,6 +81,7 @@ public class CaiDatActivity extends Activity {
         cong("Bung khi gõ đủ (không cần Space)", "bungNgay", false);
         cong("Bật gõ tắt", "goTat", true);
         cong("Bỏ dấu kiểu mới (hoà, thuý)", "dauKieuMoi", false);
+        thanhCo();
 
         // ----- gõ tắt -----
         tieuDe("GÕ TẮT");
@@ -295,6 +297,28 @@ public class CaiDatActivity extends Activity {
         LinearLayout.LayoutParams lp = rong();
         lp.topMargin = (int) (6 * dp);
         goc.addView(s, lp);
+    }
+
+    /** Cỡ phím 90% – 130% (bước 5%) — chạm ô thử bên dưới để xem ngay */
+    private void thanhCo() {
+        int hien = Kho.tc(this).getInt("coPhim", 100);
+        TextView nhan = chu("Cỡ phím: " + hien + "%", 15, false);
+        LinearLayout.LayoutParams lp = rong();
+        lp.topMargin = (int) (12 * dp);
+        goc.addView(nhan, lp);
+        SeekBar sb = new SeekBar(this);
+        sb.setMax(8);                                   // 0..8 → 90..130
+        sb.setProgress(Math.max(0, Math.min(8, (hien - 90) / 5)));
+        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar b, int v, boolean user) {
+                int pt = 90 + v * 5;
+                nhan.setText("Cỡ phím: " + pt + "%");
+                Kho.tc(CaiDatActivity.this).edit().putInt("coPhim", pt).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar b) { }
+            @Override public void onStopTrackingTouch(SeekBar b) { }
+        });
+        goc.addView(sb, rong());
     }
 
     private GradientDrawable khung(int mau) {
