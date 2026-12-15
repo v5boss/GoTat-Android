@@ -298,11 +298,11 @@ public class BanPhimView extends View {
             case SPACE: {                 // 2 dòng: tên + số điện thoại
                 chu.setFakeBoldText(true);
                 chu.setTextSize(13 * dp);
-                chu.setColor(0xFF5F6368);
+                chu.setColor(0xFF2E9E57);         // cùng màu nền phím Enter
                 c.drawText("Tài Chính Xanh", p.o.centerX(), p.o.centerY() - 2 * dp, chu);
                 chu.setFakeBoldText(false);
                 chu.setTextSize(11.5f * dp);
-                chu.setColor(0xFF80868B);
+                chu.setColor(0xFF2E9E57);
                 c.drawText("0961.390.340", p.o.centerX(), p.o.centerY() + 13 * dp, chu);
                 return;
             }
