@@ -3,6 +3,7 @@ package com.boss.gotat;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -238,6 +239,33 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     private String tienTo = "";          // dấu cách / viết hoa đầu đoạn
     private boolean hoaDau = false;
 
+    // ---- tắt tiếng bíp của Google: tạm câm loa trong lúc micro bật, tắt micro xong mới mở lại ----
+    private static final int[] LUONG_CAM = { AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION };
+    private boolean daCam = false;
+    private final Runnable moTieng = this::moLaiTieng;
+
+    private void camTieng() {
+        h.removeCallbacks(moTieng);
+        if (daCam) return;
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am == null) return;
+        for (int luong : LUONG_CAM) {
+            try { am.adjustStreamVolume(luong, AudioManager.ADJUST_MUTE, 0); } catch (Exception ignored) { }
+        }
+        daCam = true;
+    }
+
+    private void moLaiTieng() {
+        if (!daCam) return;
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null) {
+            for (int luong : LUONG_CAM) {
+                try { am.adjustStreamVolume(luong, AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { }
+            }
+        }
+        daCam = false;
+    }
+
     private void batNghe() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             try {
@@ -254,6 +282,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             sr.setRecognitionListener(ngheGiong);
         }
         lanIm = 0;
+        camTieng();
         banPhim.batNghe(true);
         nghe();
     }
@@ -293,6 +322,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             try { sr.cancel(); sr.destroy(); } catch (Exception ignored) { }
             sr = null;
         }
+        if (daCam) h.postDelayed(moTieng, 700);     // chờ tiếng bíp kết thúc của Google qua rồi mới mở loa
         InputConnection ic = getCurrentInputConnection();
         if (ic != null) ic.finishComposingText();
         if (banPhim != null) banPhim.batNghe(false);
@@ -373,6 +403,8 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     @Override
     public void onDestroy() {
         tatNghe();
+        h.removeCallbacks(moTieng);
+        moLaiTieng();
         super.onDestroy();
     }
 
