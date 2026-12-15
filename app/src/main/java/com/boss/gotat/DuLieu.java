@@ -62,6 +62,15 @@ public final class DuLieu {
         return null;
     }
 
+    /** như tim() nhưng không phân biệt hoa thường (ô tự viết hoa đầu câu: "Ss" vẫn ra) */
+    public Muc timKhongHoa(String typed) {
+        if (typed == null || typed.isEmpty()) return null;
+        Muc m = tim(typed);
+        if (m != null) return m;
+        for (Muc x : muc) if (x.bat && x.abbr.equalsIgnoreCase(typed)) return x;
+        return null;
+    }
+
     // ---------- đọc / ghi ----------
 
     public static DuLieu docChuoi(String content) {

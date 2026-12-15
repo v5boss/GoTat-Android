@@ -65,7 +65,26 @@ public final class BoGo {
     private DuLieu.Muc timTat(String typed, String screen) {
         if (!ch.goTat || du == null) return null;
         DuLieu.Muc m = du.tim(typed);
-        return m != null ? m : du.tim(screen);
+        if (m == null) m = du.tim(screen);
+        if (m == null) m = du.timKhongHoa(typed);
+        if (m == null) m = du.timKhongHoa(screen);
+        return m;
+    }
+
+    /** chữ bung ra: gõ hoa chữ đầu mà chữ tắt viết thường ("Ss") → hoa chữ đầu ("Sửa file") */
+    private static String bung(DuLieu.Muc m, String typed) {
+        String t = m.text;
+        if (t.isEmpty() || typed.isEmpty() || m.abbr.equals(typed)) return t;
+        if (Character.isUpperCase(typed.charAt(0)) && !Character.isUpperCase(m.abbr.isEmpty() ? 'a' : m.abbr.charAt(0)))
+            return t.substring(0, t.offsetByCodePoints(0, 1)).toUpperCase() + t.substring(t.offsetByCodePoints(0, 1));
+        return t;
+    }
+
+    /** từ cuối ngay trước con trỏ (tính từ khoảng trắng gần nhất) */
+    private static String tuCuoi(String truoc) {
+        int i = truoc.length();
+        while (i > 0 && !Character.isWhitespace(truoc.charAt(i - 1))) i--;
+        return truoc.substring(i);
     }
 
     // ---------- phím ----------
@@ -89,7 +108,7 @@ public final class BoGo {
             if (m != null) {
                 o.datTam("");
                 o.xoaTruoc(prefixScreen.length());
-                o.chen(m.text);
+                o.chen(bung(m, prefixTyped + newRaw));
                 reset();
                 return;
             }
@@ -114,7 +133,7 @@ public final class BoGo {
             DuLieu.Muc m = timTat(o, prefixTyped, prefixScreen, prefixScreen.substring(0, prefixScreen.length() - c.length()));
             if (m != null) {
                 o.xoaTruoc(prefixScreen.length() - c.length());   // c chưa được chèn
-                o.chen(m.text);
+                o.chen(bung(m, prefixTyped));
                 reset();
                 return;
             }
@@ -132,8 +151,19 @@ public final class BoGo {
             if (m != null) {
                 o.datTam("");
                 o.xoaTruoc(pS.length());
-                o.chen(m.text + c);
+                o.chen(bung(m, typed) + c);
                 return;
+            }
+            // GoTat lỡ quên từ đang gõ (app báo con trỏ lạ…) → đọc chính chữ trong ô để bung
+            if (ch.goTat && du != null) {
+                String tu = tuCuoi(o.truoc(64));             // gồm cả chữ tạm đang hiện
+                DuLieu.Muc m2 = tu.isEmpty() || tu.equals(screen) || !tu.endsWith(shown) ? null : du.timKhongHoa(tu);
+                if (m2 != null) {
+                    o.datTam("");                              // bỏ chữ tạm (phần cuối của tu)
+                    o.xoaTruoc(tu.length() - shown.length());  // xoá phần đã chốt còn lại
+                    o.chen(bung(m2, tu) + c);
+                    return;
+                }
             }
         }
         String fin = shown;

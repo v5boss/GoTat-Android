@@ -62,3 +62,43 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - b. chậm hơn (~16dp = 1 chữ), dễ dời chính xác
 
 - 20:57 Boss: "sửa file" → làm theo 1a 2a 3a 4a 5b 6a 7a 8c 9a 10a.
+
+## 6. Ghi âm cảm giác không còn nhạy (15/12 21:07) — ✅ ĐÃ SỬA 15/12 21:25 (v1.0.10)
+- Đã đổi phần micro gần đây: v1.0.5 câm loa khi micro bật; v1.0.9 chặn câu lặp (bỏ kết quả lần 2; bỏ câu nếu y hệt chữ ngay trước con trỏ mà chưa hiện chữ tạm), bỏ qua lỗi báo sau khi đã có kết quả.
+- Có sẵn từ v1.0.3: hết 1 câu, Google tắt nghe, GoTat chờ 250ms rồi mở lượt mới (Google cần thêm ~0,5s khởi động) → nói tiếp ngay thì mất mấy chữ đầu câu; im 3 lượt tự tắt.
+- Hướng sửa tuỳ triệu chứng:
+  - mất chữ đầu: mở lượt mới ngay (0ms), Android 13+ dùng chế độ nghe liền mạch (EXTRA_SEGMENTED_SESSION) không ngắt giữa câu.
+  - bị bỏ câu: nới chặn lặp (chỉ bỏ kết quả lần 2 của cùng lượt).
+  - tự tắt sớm: tăng số lượt im lên 5 hoặc chỉ tắt khi Boss chạm 🎤.
+- Câu hỏi 11: cảm giác "không nhạy" là gì?
+  - a. nói câu tiếp bị mất mấy chữ đầu
+  - b. có câu nói xong mà không hiện chữ
+  - c. micro hay tự tắt
+  - d. chữ hiện chậm hơn trước
+- 21:08 Boss trả lời: 11a (nói câu tiếp bị mất mấy chữ đầu).
+
+## 7. Gửi (Enter) xong thì tắt ghi âm luôn (15/12 21:08) — ✅ ĐÃ SỬA 15/12 21:25 (v1.0.10)
+- Đổi lại câu 2 → **2b**: bấm Enter lúc micro bật → chốt câu đang nói, gửi, rồi tắt micro (rung báo tắt). Bỏ phần "nghe tiếp sau khi gửi" của v1.0.9.
+- Câu hỏi 12: bấm nút gửi của app (mũi tên Zalo/Messenger, không phải phím Enter GoTat) thì sao?
+  - a. cũng tắt micro (GoTat đoán đã gửi khi ô chat đang có chữ bỗng trống)
+  - b. chỉ tắt khi bấm Enter của GoTat
+
+## 8. Không gõ tắt được nữa (15/12 21:09, sau khi cài v1.0.9) — ✅ ĐÃ SỬA 15/12 21:25 (v1.0.10)
+- Đã đọc lại code v1.0.9: đường phím cách → bo.cach → tìm chữ tắt vẫn nguyên; bộ thử lõi 27/27 (ss →sửa file, ;ok, tks…) vẫn đúng. Thay đổi đụng gần: Space ăn lúc nhấc tay; onUpdateSelection giữ từ khi chữ trước con trỏ còn đúng. Chưa thấy chỗ nào làm hỏng hẳn → cần Boss thử để khoanh vùng.
+- Nghi thêm: danh sách chữ tắt bị mất (nếu đã gỡ app trước khi cài lại → GoTat.txt về mặc định) hoặc công tắc "Bật gõ tắt" bị tắt.
+- Câu hỏi 13: thử gõ `ss` rồi Space trong ô thử của app GoTat:
+  - a. `ss` cũng không bung → lỗi code, mình sửa
+  - b. `ss` bung được, chỉ chữ tắt của Boss không bung → danh sách bị mất, nhập lại GoTat.txt
+  - c. lúc được lúc không
+- 21:10 Boss trả lời: 13a (ss cũng không bung → lỗi code).
+- 21:12 Mình đã chạy giả lập cả bàn phím (GoTatIME + ô nhập giả, báo con trỏ ngay và báo trễ): `ss␣ → sửa file`, `tks␣ → Cảm ơn nhiều 🙏` đều đúng ở v1.0.9. Chưa tái hiện được lỗi.
+- Phát hiện phụ: ô có tự viết hoa đầu câu (Zalo, Messenger…) → gõ `ss` thành `Ss` → không khớp chữ tắt (so khớp phân biệt hoa thường). Đầu tin nhắn luôn bị. Hướng sửa: không phân biệt hoa thường khi tìm chữ tắt (Ss → Sửa file, giữ hoa chữ đầu).
+- Câu hỏi 14: gõ `ss` + Space trong ô thử của app GoTat thì ô hiện gì?
+  - a. `ss ` (có dấu cách, không bung)
+  - b. `Ss ` (chữ S tự hoa)
+  - c. không ra dấu cách luôn
+- Câu hỏi 15: trong app GoTat, công tắc **Bật gõ tắt** đang bật và danh sách còn dòng `ss`?
+  - a. bật, còn `ss`
+  - b. tắt
+  - c. danh sách không có `ss`
+- 21:18 Boss: "sửa file" → 11a, 2b, 12a, 14a, 15a. Không dùng nghe liền mạch Android 13 (chưa thử được trên máy thật, dễ lỗi) — thay bằng mở lượt mới ngay + xin Google chờ lâu hơn.

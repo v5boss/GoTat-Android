@@ -36,3 +36,8 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 - **GoTatIME.java**: Enter lúc micro bật = chốt câu, gửi, micro vẫn nghe tiếp; ô nhiều dòng có hành động Gửi thì Enter gửi (giống Gboard); gửi xong rung nhẹ. Chống lặp câu nói (Google báo kết quả 2 lần). onUpdateSelection không quên từ khi chữ trước con trỏ vẫn đúng → hết gõ tắt lâu lâu không bung.
 - **BoGo.java**: thêm `dangHien()`.
 - Bản cũ: `NhatKy/truoc_5muc_15-12/`.
+
+### 15/12 · Sửa #6 #7 #8 (v1.0.10)
+- **BoGo.java / DuLieu.java**: tìm chữ tắt không phân biệt hoa thường ("Ss" → "Sửa file", giữ hoa chữ đầu). Space mà GoTat lỡ quên từ đang gõ → đọc từ cuối trong ô để bung (gõ tắt không còn "đứng").
+- **GoTatIME.java**: Enter lúc micro bật → chốt câu, tắt micro, gửi. Ô chat đang có chữ bỗng trống (bấm nút gửi của app) → tắt micro. Hết câu mở lượt nghe mới ngay (bỏ chờ 250ms) + xin Google chờ 2 giây im lặng mới hết câu. Bỏ cơ chế "gửi xong nghe tiếp" của v1.0.9.
+- Bản cũ: `NhatKy/truoc_4muc_15-12b/`.

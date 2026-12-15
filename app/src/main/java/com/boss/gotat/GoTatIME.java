@@ -140,7 +140,15 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd,
                                   int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
-        if (banPhim != null && banPhim.dangNghe()) return;      // chữ đang nói tự đổi → không phải người chạm
+        if (banPhim != null && banPhim.dangNghe()) {            // chữ đang nói tự đổi → không phải người chạm
+            // ô chat đang có chữ bỗng trống trơn → đã bấm nút gửi của app → tắt micro
+            if (oldSelStart > 0 && newSelStart == 0 && newSelEnd == 0 && o.truoc(1).isEmpty()) {
+                InputConnection ic = getCurrentInputConnection();
+                CharSequence sau = ic == null ? null : ic.getTextAfterCursor(1, 0);
+                if (sau != null && sau.length() == 0) tatNghe();
+            }
+            return;
+        }
         // app báo con trỏ trễ (gõ nhanh) / app không báo vùng chữ tạm: chữ ngay trước con trỏ vẫn đúng là
         // chữ GoTat đang nhớ → con trỏ chưa đi đâu, giữ nguyên (trước đây quên từ → gõ tắt không bung)
         String nho = bo.dangHien();
@@ -164,13 +172,9 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     public void phim(String ma) {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
-        // đang bật micro mà bấm Enter → chốt câu vừa nói, gửi, micro vẫn bật để nói câu tiếp
-        if (banPhim != null && banPhim.dangNghe() && ma.equals(BanPhimView.ENTER)) {
-            guiKhiNghe(ic);
-            return;
-        }
         // đang bật micro mà bấm phím khác → tắt micro, giữ chữ đã nói, rồi gõ bình thường
-        if (banPhim != null && banPhim.dangNghe() && !ma.equals(BanPhimView.MIC)) tatNghe();
+        boolean vuaTatMic = banPhim != null && banPhim.dangNghe() && !ma.equals(BanPhimView.MIC);
+        if (vuaTatMic) tatNghe();          // Enter lúc đang nói: chốt câu, tắt micro (rung), rồi gửi
         switch (ma) {
             case BanPhimView.DEL:
                 if (oThuong) o.phimXoa(); else bo.xoa(o);
@@ -179,7 +183,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
                 if (oThuong) o.chen(" "); else bo.cach(o, " ");
                 break;
             case BanPhimView.ENTER:
-                bamEnter(ic);
+                bamEnter(ic, !vuaTatMic);          // vừa rung báo tắt micro thì không rung thêm lần gửi
                 break;
             case BanPhimView.VE:
                 bo.doiCheDo(o);
@@ -215,7 +219,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         capNhatHoa();
     }
 
-    private void bamEnter(InputConnection ic) {
+    private void bamEnter(InputConnection ic, boolean rungKhiGui) {
         EditorInfo info = getCurrentInputEditorInfo();
         int hanhDong = info == null ? EditorInfo.IME_ACTION_NONE : info.imeOptions & EditorInfo.IME_MASK_ACTION;
         boolean coHanhDong = info != null && (info.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0
@@ -223,7 +227,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         if (coHanhDong) {                        // cả ô nhiều dòng (Zalo, Messenger…): app có Gửi thì gửi, giống Gboard
             if (!oThuong) bo.cach(o, "");        // chốt từ đang gõ (gõ tắt, Luôn giữ) rồi mới Gửi / Tìm
             ic.performEditorAction(hanhDong);
-            if (hanhDong == EditorInfo.IME_ACTION_SEND) rung();
+            if (hanhDong == EditorInfo.IME_ACTION_SEND && rungKhiGui) rung();
         } else {
             if (oThuong) o.chen("\n"); else bo.cach(o, "\n");
         }
@@ -260,20 +264,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     private boolean hoaDau = false;
     private boolean daNhanKQ = false;    // lượt nghe này đã nhận kết quả → Google gửi lần 2 thì bỏ (chống lặp câu)
     private boolean coTam = false;       // lượt nghe này đã hiện chữ tạm
-    private boolean boQua = false;       // vừa tự huỷ lượt nghe (bấm Gửi) → bỏ lỗi / kết quả cũ báo về
 
-    /** đang nói mà bấm Enter: chốt chữ đang nói, gửi, nghe câu tiếp (micro vẫn bật) */
-    private void guiKhiNghe(InputConnection ic) {
-        h.removeCallbacksAndMessages(null);
-        boQua = true;
-        dangThu = false;
-        if (sr != null) { try { sr.cancel(); } catch (Exception ignored) { } }
-        ic.finishComposingText();
-        banPhim.datMicMo(false);
-        bamEnter(ic);
-        lanIm = 0;
-        h.postDelayed(this::nghe, 300);
-    }
 
     // ---- tắt tiếng bíp của Google: tạm câm loa trong lúc micro bật, tắt micro xong mới mở lại ----
     private static final int[] LUONG_CAM = { AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION };
@@ -354,9 +345,11 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        // xin Google chờ lâu hơn mới coi là hết câu → ít phải mở lượt mới → ít mất chữ đầu câu (máy nào hỗ trợ thì ăn)
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
         daNhanKQ = false;
         coTam = false;
-        boQua = false;
         try {
             sr.startListening(i);
             dangThu = true;
@@ -406,14 +399,14 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             if (banPhim != null) banPhim.datMicMo(false);
         }
         @Override public void onPartialResults(Bundle b) {
-            if (boQua || daNhanKQ) return;
+            if (daNhanKQ) return;
             String t = dauTien(b);
             if (t == null || t.trim().isEmpty()) return;
             InputConnection ic = getCurrentInputConnection();
             if (ic != null) { ic.setComposingText(sua(t), 1); coTam = true; }   // chữ hiện dần ngay trong ô
         }
         @Override public void onResults(Bundle b) {
-            if (boQua || daNhanKQ) return;                           // Google báo kết quả 2 lần → bỏ lần sau
+            if (daNhanKQ) return;                           // Google báo kết quả 2 lần → bỏ lần sau
             daNhanKQ = true;
             dangThu = false;
             String t = sua(dauTien(b));
@@ -427,10 +420,10 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             if (banPhim == null || !banPhim.dangNghe()) return;
             if (t.isEmpty()) lanIm++; else lanIm = 0;
             if (lanIm >= 3) { tatNghe(); return; }
-            h.postDelayed(GoTatIME.this::nghe, 250);                 // nói tiếp được luôn
+            h.post(GoTatIME.this::nghe);                 // mở lượt mới ngay, không chờ                 
         }
         @Override public void onError(int loi) {
-            if (boQua || daNhanKQ) return;                           // lỗi báo sau khi đã có kết quả → bỏ
+            if (daNhanKQ) return;                           // lỗi báo sau khi đã có kết quả → bỏ
             dangThu = false;
             if (banPhim == null || !banPhim.dangNghe()) return;
             banPhim.datMicMo(false);
@@ -440,7 +433,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
                 case SpeechRecognizer.ERROR_NO_MATCH:
                 case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
                     if (++lanIm >= 3) { tatNghe(); return; }
-                    h.postDelayed(GoTatIME.this::nghe, 250);
+                    h.post(GoTatIME.this::nghe);                 // mở lượt mới ngay, không chờ
                     return;
                 case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
                     tatNghe();
