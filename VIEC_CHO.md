@@ -163,3 +163,14 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - chữ to hơn: chữ cái 22 → 25dp, ?123 / ABC / VI / #+= 15 → 16dp đậm, số và ký hiệu 25dp
   - thêm trong app GoTat mục **Cỡ phím** (thanh trượt 90% – 130%, mặc định 100%) → Boss tự chỉnh to nhỏ tức thì, khỏi chờ build.
 - 01:44 Boss: "sửa file" → làm đúng thiết kế đã chốt (phím ~48dp trên máy phổ thông).
+
+## 15. Hàng dưới: bỏ VI/EN, thu ?123 và Enter, Space rộng (16/12 06:46) — ✅ ĐÃ SỬA 16/12 06:58 (v1.0.16)
+- Boss: hay bấm lộn vào dấu chấm (sát Space).
+- Hiện trạng v1.0.15: `?123 1,25 · VI 1 · 🎤 1 · Space 4 · . 1 · ↵ 1,75` (đơn vị = 1/10 ngang).
+- Thiết kế chốt:
+  - Trang chữ: `?123 1,1 · 🎤 1 · Space 5,5 · . 0,9 · ↵ 1,5` → Space rộng thêm ~37%, ?123 và Enter nhỏ lại.
+  - Phím "." nhìn hẹp, nép sát bên phải (khe rộng giữa Space và "." như khe ⇧–Z) + vùng chạm của Space lấn sang nửa khe đó → chạm lệch về phía chấm vẫn ra dấu cách.
+  - Trang 123 / #+=: `ABC 1,1 · 🎤 1 · Space 5,5 · . 0,9 · ↵ 1,5` (bỏ "," ở hàng dưới vì hàng 4 đã có) → 🎤, Space, ".", Enter đứng đúng chỗ ở cả 3 trang.
+  - Đổi VI/EN khi không còn phím: **giữ lâu phím ?123** (rung nhẹ) hoặc công tắc "Gõ tiếng Việt" trong app GoTat. Đang EN thì góc phím ?123 có chữ nhỏ "EN" màu xám để biết.
+- 06:51 Boss: phím "?123" đổi nhãn thành "#" (gọn). Giữ lâu "#" = đổi VI/EN; đang EN thì góc phím "#" có chữ nhỏ "EN". Phím ở trang ký hiệu vẫn "ABC" / "123" / "#+=".
+- 06:51 Boss: "sửa file".

@@ -80,11 +80,12 @@ public class BanPhimView extends View {
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private boolean daGiuMic = false;
+    private String phimGiu = MIC;                    // phím đang chờ giữ lâu: 🎤 (giọng nói Google) hoặc # (đổi VI/EN)
     private final Runnable giuMic = new Runnable() {
         @Override public void run() {
             daGiuMic = true;
             performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            if (nghe != null) nghe.phim(MIC_GIU);
+            if (nghe != null) nghe.phim(phimGiu.equals(SO) ? VE : MIC_GIU);
         }
     };
     private final Runnable lapXoa = new Runnable() {
@@ -148,11 +149,9 @@ public class BanPhimView extends View {
         return r;
     }
 
-    /** hàng dưới trang ký hiệu: như trang chữ, "," thay chỗ VI/EN → micro, Space, Enter đúng chỗ */
+    /** hàng dưới trang ký hiệu: y hệt trang chữ (ABC thay #) → 🎤, Space, ".", Enter đúng chỗ ở cả 3 trang */
     private static List<Phim> hangDuoiKH() {
-        List<Phim> r = hangDuoi(CHU, ".");
-        r.set(1, new Phim(",", 1));
-        return r;
+        return hangDuoi(CHU, ".");
     }
 
     private static void hang(List<List<Phim>> t, String keys) {
@@ -163,13 +162,12 @@ public class BanPhimView extends View {
 
     private static List<Phim> hangDuoi(String doiTrang, String cham) {
         List<Phim> r = new ArrayList<>();
-        // chia gần iPhone (123 1,25 · Space rộng · Nhập to) nhưng giữ VI, 🎤, "." của GoTat
-        r.add(new Phim(doiTrang, 1.25f));
-        r.add(new Phim(VE, 1));
+        // # · 🎤 · Space rộng · "." nép phải (khe rộng với Space → khỏi bấm lộn) · Enter
+        r.add(new Phim(doiTrang, 1.1f));
         r.add(new Phim(MIC, 1));
-        r.add(new Phim(SPACE, 4));
-        r.add(new Phim(cham, 1));
-        r.add(new Phim(ENTER, 1.75f));
+        r.add(new Phim(SPACE, 5.5f));
+        r.add(new Phim(cham, 0.9f, 0.7f, 1));
+        r.add(new Phim(ENTER, 1.5f));
         return r;
     }
 
@@ -266,6 +264,18 @@ public class BanPhimView extends View {
                 p.o.set(trai, y, phai, y + caoPhim);
                 p.vung.set(x, y - kheDoc / 2, x + p.rong * donVi, y + caoPhim + kheDoc / 2);
                 x += p.rong * donVi;
+            }
+            // phím hẹp (⇧ ⌫ # . …) chừa khe rộng: vùng chạm chia đôi khe → chạm lệch vào khe ăn phím bên cạnh
+            for (int k = 0; k < r.size(); k++) {
+                Phim p = r.get(k);
+                if (p.than <= 0) continue;
+                if (p.canh > 0 && k > 0) {
+                    float bien = (r.get(k - 1).o.right + p.o.left) / 2;
+                    p.vung.left = bien; r.get(k - 1).vung.right = bien;
+                } else if (p.canh < 0 && k + 1 < r.size()) {
+                    float bien = (p.o.right + r.get(k + 1).o.left) / 2;
+                    p.vung.right = bien; r.get(k + 1).vung.left = bien;
+                }
             }
             y += caoPhim + kheDoc;
         }
@@ -364,10 +374,18 @@ public class BanPhimView extends View {
         switch (p.ma) {
             case SHIFT: t = shift == 2 ? "⇪" : "⇧"; if (shift > 0) mau = 0xFF2E9E57; dam = shift > 0; break;
             case DEL: t = "⌫"; break;
-            case SO: t = trang == trangKH ? "123" : "?123"; co = 16 * dp * tl; dam = true; break;
+            case SO:
+                if (trang == trangKH) { t = "123"; co = 16 * dp * tl; dam = true; break; }
+                t = "#"; co = 22 * dp * tl;
+                if (!tiengViet) {                          // đang gõ tiếng Anh: góc phím có chữ "EN" nhỏ
+                    chu.setTextSize(9.5f * dp * tl);
+                    chu.setFakeBoldText(true);
+                    chu.setColor(0xFF80868B);
+                    c.drawText("EN", p.o.right - 11 * dp * tl, p.o.top + 12 * dp * tl, chu);
+                }
+                break;
             case KH: t = "#+="; co = 16 * dp * tl; dam = true; break;
             case CHU: t = "ABC"; co = 16 * dp * tl; dam = true; break;
-            case VE: t = tiengViet ? "VI" : "EN"; co = 16 * dp * tl; dam = true; mau = tiengViet ? 0xFF2E9E57 : 0xFF5F6368; break;
             case SPACE: {                 // 2 dòng: tên + số điện thoại
                 chu.setFakeBoldText(true);
                 chu.setTextSize(14 * dp * tl);
@@ -430,7 +448,9 @@ public class BanPhimView extends View {
                     invalidate();
                     return true;
                 }
-                if (p.ma.equals(MIC)) { daGiuMic = false; h.postDelayed(giuMic, 450); invalidate(); return true; }
+                if (p.ma.equals(MIC) || (p.ma.equals(SO) && trang == trangChu)) {   // ăn lúc nhấc tay; giữ lâu = việc khác
+                    daGiuMic = false; phimGiu = p.ma; h.postDelayed(giuMic, 450); invalidate(); return true;
+                }
                 bam(p);
                 if (p.ma.equals(DEL)) h.postDelayed(lapXoa, 400);
                 invalidate();
@@ -465,6 +485,14 @@ public class BanPhimView extends View {
                 if (dangBam[id] != null && dangBam[id].ma.equals(MIC)) {
                     h.removeCallbacks(giuMic);
                     if (!daGiuMic && nghe != null) { dangBam[id] = null; nghe.phim(MIC); return true; }
+                }
+                if (dangBam[id] != null && dangBam[id].ma.equals(SO) && trang == trangChu) {
+                    h.removeCallbacks(giuMic);
+                    Phim so = dangBam[id];
+                    dangBam[id] = null;
+                    if (!daGiuMic) bam(so);              // chạm nhanh = sang trang 123
+                    invalidate();
+                    return true;
                 }
                 dangBam[id] = null;
                 invalidate();

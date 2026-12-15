@@ -59,3 +59,6 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 - **GoTatIME.java**: đọc `coPhim` (%) mỗi lần mở bàn phím.
 - **CaiDatActivity.java**: thanh trượt "Cỡ phím" 90–130% (bước 5%) ở mục Tuỳ chọn.
 - Bản cũ: `NhatKy/truoc_tophim_16-12/`.
+
+### 16/12 · Hàng dưới mới (v1.0.16)
+- **BanPhimView.java**: hàng dưới `# 1,1 · 🎤 1 · Space 5,5 · . 0,9 (nhìn 0,7, nép phải) · ↵ 1,5`, giống nhau cả 3 trang (ABC thay #). Bỏ phím VI/EN: giữ lâu # = đổi Việt/Anh, đang EN có chữ "EN" nhỏ ở góc #. Phím hẹp chia đôi khe cho vùng chạm phím bên cạnh (Space ăn thêm nửa khe phía dấu chấm). Bản cũ: `NhatKy/truoc_hangduoi_16-12/`.
