@@ -1,6 +1,14 @@
 package com.boss.gotat;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.os.IBinder;
@@ -14,6 +22,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,6 +33,8 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
 
     /** chữ nói được từ màn hình giọng nói, chèn vào khi bàn phím mở lại */
     static String choChen = null;
+    /** vừa cho phép micro xong → bàn phím hiện lại là nghe luôn */
+    static boolean ngheSauKhiXin = false;
 
     private BanPhimView banPhim;
     private BoGo bo;
@@ -100,6 +111,11 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         }
         capNhatHoa();
 
+        if (ngheSauKhiXin) {
+            ngheSauKhiXin = false;
+            h.post(this::batNghe);
+        }
+
         if (choChen != null) {                 // vừa nói xong ở màn hình giọng nói
             InputConnection ic = getCurrentInputConnection();
             if (ic != null) ic.commitText(choChen, 1);
@@ -109,6 +125,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
+        tatNghe();
         InputConnection ic = getCurrentInputConnection();
         if (ic != null && bo.dangGo()) ic.finishComposingText();
         bo.reset();
@@ -120,6 +137,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd,
                                   int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
+        if (banPhim != null && banPhim.dangNghe()) return;      // chữ đang nói tự đổi → không phải người chạm
         if (bo.dangGo() && (candidatesStart < 0 || newSelStart != candidatesEnd || newSelEnd != candidatesEnd)) {
             InputConnection ic = getCurrentInputConnection();
             if (ic != null) ic.finishComposingText();
@@ -154,8 +172,21 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             case BanPhimView.MIC:
                 if (bo.dangGo()) ic.finishComposingText();
                 bo.reset();
+                batNghe();
+                break;
+            case BanPhimView.MIC_GIU:                       // giữ 🎤 = bàn phím giọng nói Google như cũ
+                if (bo.dangGo()) ic.finishComposingText();
+                bo.reset();
                 moGiongNoi();
                 break;
+            case BanPhimView.NGHE_HUY:
+            case BanPhimView.NGHE_XONG:
+                tatNghe();
+                break;
+            case BanPhimView.NGHE_TRON:
+                if (dangThu) { if (sr != null) sr.stopListening(); }   // đang thu → dừng, lấy chữ
+                else nghe();                                           // đang dừng → nghe tiếp
+                return;
             default:
                 if (oThuong) {
                     o.chen(ma);
@@ -203,7 +234,156 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         banPhim.hoaTuDong(ic.getCursorCapsMode(info.inputType) != 0);
     }
 
-    // ---------- 🎤 giọng nói Google ----------
+    // ---------- 🎤 nghe ngay trong bàn phím (dùng bộ nhận giọng nói Google) ----------
+
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private SpeechRecognizer sr;
+    private boolean dangThu = false;     // micro đang mở
+    private int lanIm = 0;               // số lần liền không nghe thấy gì → tự về bàn phím
+    private String tienTo = "";          // dấu cách / viết hoa đầu đoạn
+    private boolean hoaDau = false;
+
+    private void batNghe() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            try {
+                Intent i = new Intent(this, XinMicActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                startActivity(i);
+            } catch (Exception e) { moGiongNoi(); }
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { moGiongNoi(); return; }
+        if (banPhim == null) return;
+        if (sr == null) {
+            sr = SpeechRecognizer.createSpeechRecognizer(this);
+            sr.setRecognitionListener(ngheGiong);
+        }
+        lanIm = 0;
+        banPhim.batNghe(true);
+        nghe();
+    }
+
+    private void nghe() {
+        if (sr == null || banPhim == null || !banPhim.dangNghe()) return;
+        // chèn dấu cách trước nếu chữ trước con trỏ không phải khoảng trắng; viết hoa nếu đầu câu
+        String truoc = o.truoc(1);
+        tienTo = (!truoc.isEmpty() && !Character.isWhitespace(truoc.charAt(0))) ? " " : "";
+        InputConnection ic = getCurrentInputConnection();
+        EditorInfo info = getCurrentInputEditorInfo();
+        hoaDau = ic != null && info != null && info.inputType != InputType.TYPE_NULL
+                && ic.getCursorCapsMode(info.inputType) != 0;
+
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        String ngu = bo.ch.tiengViet ? "vi-VN" : "en-US";
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, ngu);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, ngu);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        try {
+            sr.startListening(i);
+            dangThu = true;
+            banPhim.datMicMo(true);
+        } catch (Exception e) {
+            tatNghe();
+            moGiongNoi();
+        }
+    }
+
+    private void tatNghe() {
+        h.removeCallbacksAndMessages(null);
+        dangThu = false;
+        if (sr != null) {
+            try { sr.cancel(); sr.destroy(); } catch (Exception ignored) { }
+            sr = null;
+        }
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.finishComposingText();
+        if (banPhim != null) banPhim.batNghe(false);
+        capNhatHoa();
+    }
+
+    private String sua(String s) {
+        if (s == null) return "";
+        s = s.trim();
+        if (s.isEmpty()) return "";
+        if (hoaDau) s = s.substring(0, 1).toUpperCase() + s.substring(1);
+        return tienTo + s;
+    }
+
+    private static String dauTien(Bundle b) {
+        if (b == null) return null;
+        ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return r == null || r.isEmpty() ? null : r.get(0);
+    }
+
+    private final RecognitionListener ngheGiong = new RecognitionListener() {
+        @Override public void onReadyForSpeech(Bundle b) { if (banPhim != null) banPhim.datMicMo(true); }
+        @Override public void onBeginningOfSpeech() { }
+        @Override public void onRmsChanged(float db) { if (banPhim != null) banPhim.datMuc((db + 2f) / 12f); }
+        @Override public void onBufferReceived(byte[] b) { }
+        @Override public void onEndOfSpeech() {
+            dangThu = false;
+            if (banPhim != null) banPhim.datMicMo(false);
+        }
+        @Override public void onPartialResults(Bundle b) {
+            String t = dauTien(b);
+            if (t == null || t.trim().isEmpty()) return;
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null) ic.setComposingText(sua(t), 1);        // chữ hiện dần ngay trong ô
+            if (banPhim != null) banPhim.datChuNghe(t.trim());
+        }
+        @Override public void onResults(Bundle b) {
+            dangThu = false;
+            String t = sua(dauTien(b));
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null) {
+                if (t.isEmpty()) ic.finishComposingText();
+                else { ic.setComposingText(t, 1); ic.finishComposingText(); }
+            }
+            if (banPhim == null || !banPhim.dangNghe()) return;
+            banPhim.datChuNghe("");
+            if (t.isEmpty()) lanIm++; else lanIm = 0;
+            if (lanIm >= 2) { tatNghe(); return; }
+            h.postDelayed(GoTatIME.this::nghe, 250);                 // nói tiếp được luôn
+        }
+        @Override public void onError(int loi) {
+            dangThu = false;
+            if (banPhim == null || !banPhim.dangNghe()) return;
+            banPhim.datMicMo(false);
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null) ic.finishComposingText();
+            switch (loi) {
+                case SpeechRecognizer.ERROR_NO_MATCH:
+                case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                    if (++lanIm >= 2) { tatNghe(); return; }
+                    banPhim.datChuNghe("");
+                    h.postDelayed(GoTatIME.this::nghe, 250);
+                    return;
+                case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                    tatNghe();
+                    batNghe();
+                    return;
+                case SpeechRecognizer.ERROR_NETWORK:
+                case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                case SpeechRecognizer.ERROR_SERVER:
+                    banPhim.datChuNghe("Mất mạng — chạm vòng tròn để thử lại");
+                    return;
+                default:
+                    banPhim.datChuNghe("Chạm vòng tròn để nói lại");
+            }
+        }
+        @Override public void onEvent(int t, Bundle b) { }
+    };
+
+    @Override
+    public void onDestroy() {
+        tatNghe();
+        super.onDestroy();
+    }
+
+    // ---------- 🎤 giữ lâu: chuyển sang bàn phím giọng nói Google ----------
 
     /**
      * 1. Có bàn phím giọng nói đang bật (Nhập liệu bằng giọng nói của Google) → chuyển sang nó,
