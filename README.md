@@ -30,3 +30,9 @@ GitHub tự build mỗi lần có code mới: **Releases → GoTat.apk** (hoặc
 | `Kho.java` | lưu GoTat.txt + tuỳ chọn trên máy |
 
 Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản cũ (app dùng riêng).
+
+### 15/12 · Sửa 5 mục VIEC_CHO (v1.0.9)
+- **BanPhimView.java**: thêm hàng số 1–0 trên trang chữ (cao bằng hàng chữ; trang ?123 giữ nguyên, hàng tự giãn để bàn phím không đổi chiều cao). Phím cách ăn lúc nhấc tay; trượt ngang > 12dp = dời con trỏ, mỗi 10dp 1 chữ, rung nhẹ mỗi bước; gõ phím khác khi đang đè Space thì Space được gõ trước.
+- **GoTatIME.java**: Enter lúc micro bật = chốt câu, gửi, micro vẫn nghe tiếp; ô nhiều dòng có hành động Gửi thì Enter gửi (giống Gboard); gửi xong rung nhẹ. Chống lặp câu nói (Google báo kết quả 2 lần). onUpdateSelection không quên từ khi chữ trước con trỏ vẫn đúng → hết gõ tắt lâu lâu không bung.
+- **BoGo.java**: thêm `dangHien()`.
+- Bản cũ: `NhatKy/truoc_5muc_15-12/`.

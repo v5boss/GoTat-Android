@@ -48,6 +48,9 @@ public final class BoGo {
 
     public boolean dangGo() { return !out.isEmpty(); }
 
+    /** chữ GoTat đang nhớ ngay trước con trỏ (phần đã chốt của chữ tắt + từ đang gõ) */
+    public String dangHien() { return prefixScreen + out; }
+
     public void reset() {
         raw = ""; out = ""; frozen = false; traVe = false;
         prefixTyped = ""; prefixScreen = ""; tuCu = null;

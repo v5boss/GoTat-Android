@@ -26,7 +26,7 @@ public class BanPhimView extends View {
 
     public interface Nghe { void phim(String ma); }
 
-    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU", SPACE = "SPACE", ENTER = "ENTER";
+    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU", TRAI = "TRAI", PHAI = "PHAI", SPACE = "SPACE", ENTER = "ENTER";
 
     static final class Phim {
         final String ma;
@@ -52,6 +52,13 @@ public class BanPhimView extends View {
     private final Paint bong = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float dp;
     private final float caoPhim, khe, bo;
+    private float caoHang;           // cao mỗi hàng của trang đang hiện (trang ít hàng thì hàng cao hơn, bàn phím không nhảy)
+
+    // ---- kéo phím cách để dời con trỏ ----
+    private final float[] spaceX = new float[10];     // x lúc bắt đầu / lần dời gần nhất, theo từng ngón
+    private final boolean[] spaceKeo = new boolean[10];
+    private final boolean[] spaceDaGo = new boolean[10];
+    private final float buocKeo, nguongKeo;
 
     // ---- 🎤 đang nghe: phím mic tô xanh + thở ----
     private boolean dangNghe = false;      // đang bật chế độ micro
@@ -84,9 +91,13 @@ public class BanPhimView extends View {
         caoPhim = 52 * dp;
         khe = 5 * dp;
         bo = 7 * dp;
+        caoHang = caoPhim;
+        buocKeo = 10 * dp;     // trượt 10dp = dời 1 chữ
+        nguongKeo = 12 * dp;   // trượt quá 12dp mới tính là kéo (chạm lệch nhẹ vẫn là gõ cách)
         chu.setTextAlign(Paint.Align.CENTER);
         chu.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
 
+        hang(trangChu, "1 2 3 4 5 6 7 8 9 0");
         hang(trangChu, "q w e r t y u i o p");
         List<Phim> r2 = new ArrayList<>();
         r2.add(new Phim("", 0.5f));
@@ -176,7 +187,8 @@ public class BanPhimView extends View {
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        int hgt = (int) (4 * caoPhim + 5 * khe + 2 * bo);
+        int n = trangChu.size();                  // cao theo trang chữ (5 hàng: có hàng số)
+        int hgt = (int) (n * caoPhim + (n + 1) * khe + 2 * bo);
         setMeasuredDimension(w, hgt);
     }
 
@@ -186,6 +198,8 @@ public class BanPhimView extends View {
     private void tinhViTri() {
         float w = getWidth();
         if (w <= 0) return;
+        int n = trang.size(), nMax = trangChu.size();
+        caoHang = (nMax * caoPhim + (nMax - n) * khe) / n;
         float y = bo;
         for (List<Phim> r : trang) {
             float tong = 0;
@@ -193,10 +207,10 @@ public class BanPhimView extends View {
             float donVi = (w - 2 * khe) / 10f;   // mọi hàng chia theo 10 đơn vị
             float x = khe + (10 - tong) * donVi / 2;
             for (Phim p : r) {
-                p.o.set(x + khe / 2, y, x + p.rong * donVi - khe / 2, y + caoPhim);
+                p.o.set(x + khe / 2, y, x + p.rong * donVi - khe / 2, y + caoHang);
                 x += p.rong * donVi;
             }
-            y += caoPhim + khe;
+            y += caoHang + khe;
         }
     }
 
@@ -348,16 +362,45 @@ public class BanPhimView extends View {
             case MotionEvent.ACTION_POINTER_DOWN: {
                 Phim p = timPhim(e.getX(i), e.getY(i));
                 if (p == null) return true;
+                goSpaceDangCho();                 // ngón khác đang đè Space chưa nhấc → gõ cách trước, giữ đúng thứ tự
                 dangBam[id] = p;
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                if (p.ma.equals(SPACE)) {         // Space: ăn lúc nhấc tay; trượt ngang = dời con trỏ
+                    spaceX[id] = e.getX(i); spaceKeo[id] = false; spaceDaGo[id] = false;
+                    invalidate();
+                    return true;
+                }
                 if (p.ma.equals(MIC)) { daGiuMic = false; h.postDelayed(giuMic, 450); invalidate(); return true; }
                 bam(p);
                 if (p.ma.equals(DEL)) h.postDelayed(lapXoa, 400);
                 invalidate();
                 return true;
             }
+            case MotionEvent.ACTION_MOVE:
+                for (int k = 0; k < e.getPointerCount(); k++) {
+                    int pid = e.getPointerId(k);
+                    if (pid >= dangBam.length || dangBam[pid] == null || !dangBam[pid].ma.equals(SPACE) || spaceDaGo[pid]) continue;
+                    float dx = e.getX(k) - spaceX[pid];
+                    if (!spaceKeo[pid]) {
+                        if (Math.abs(dx) < nguongKeo) continue;
+                        spaceKeo[pid] = true;
+                        spaceX[pid] += Math.signum(dx) * (nguongKeo - buocKeo);   // bước đầu dời ngay khi vượt ngưỡng
+                        dx = e.getX(k) - spaceX[pid];
+                    }
+                    while (Math.abs(dx) >= buocKeo) {
+                        if (nghe != null) nghe.phim(dx < 0 ? TRAI : PHAI);
+                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                        spaceX[pid] += Math.signum(dx) * buocKeo;
+                        dx = e.getX(k) - spaceX[pid];
+                    }
+                }
+                return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_POINTER_UP:
+                if (dangBam[id] != null && dangBam[id].ma.equals(SPACE)) {
+                    if (!spaceKeo[id] && !spaceDaGo[id] && nghe != null) nghe.phim(SPACE);
+                    spaceKeo[id] = false; spaceDaGo[id] = false;
+                }
                 if (dangBam[id] != null && dangBam[id].ma.equals(DEL)) h.removeCallbacks(lapXoa);
                 if (dangBam[id] != null && dangBam[id].ma.equals(MIC)) {
                     h.removeCallbacks(giuMic);
@@ -374,6 +417,16 @@ public class BanPhimView extends View {
                 return true;
             default:
                 return true;
+        }
+    }
+
+    /** có ngón đang đè Space (chưa kéo) mà phím khác được chạm → gõ cách ngay */
+    private void goSpaceDangCho() {
+        for (int k = 0; k < dangBam.length; k++) {
+            if (dangBam[k] != null && dangBam[k].ma.equals(SPACE) && !spaceKeo[k] && !spaceDaGo[k]) {
+                spaceDaGo[k] = true;
+                if (nghe != null) nghe.phim(SPACE);
+            }
         }
     }
 
