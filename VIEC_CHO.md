@@ -102,3 +102,15 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - b. tắt
   - c. danh sách không có `ss`
 - 21:18 Boss: "sửa file" → 11a, 2b, 12a, 14a, 15a. Không dùng nghe liền mạch Android 13 (chưa thử được trên máy thật, dễ lỗi) — thay bằng mở lượt mới ngay + xin Google chờ lâu hơn.
+
+## 9. Trang ?123: hàng đệm xanh cho khỏi giật (15/12 21:28) — ✅ ĐÃ SỬA 15/12 21:32 (v1.0.11)
+- Hiện trạng: trang chữ 5 hàng (có hàng số), trang ?123 chỉ 4 hàng → v1.0.9 cho các hàng ?123 tự giãn cao hơn để bàn phím không đổi chiều cao → chuyển qua lại thấy phím phình/co, cảm giác giật.
+- Hướng sửa (BanPhimView): mọi hàng luôn cao 52dp như nhau; trang ?123 thêm 1 hàng đệm (không bấm được) nền xanh, cao bằng 1 hàng phím.
+- Câu hỏi 16: hàng đệm nằm đâu?
+  - a. dưới cùng, dưới hàng ABC / Space (như Boss nói)
+  - b. trên cùng → hàng ABC / Space đứng yên đúng chỗ như trang chữ, ngón cái khỏi tìm lại
+- Câu hỏi 17: trong hàng đệm có gì?
+  - a. trống trơn, nền xanh (màu phím Enter)
+  - b. nền xanh + chữ trắng "Tài Chính Xanh · 0961.390.340"
+- 21:29 Boss: hàng số phải đứng yên khi chuyển trang → chốt 16a (đệm dưới cùng): hàng 1–0 nằm trên cùng, cao 52dp ở cả 2 trang → đúng chỗ, không xê dịch. Đổi lại: hàng ABC/Space ở ?123 cao hơn 1 hàng so với trang chữ.
+- 21:30 Boss: "sửa file" → 16a, 17a.

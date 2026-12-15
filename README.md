@@ -41,3 +41,6 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 - **BoGo.java / DuLieu.java**: tìm chữ tắt không phân biệt hoa thường ("Ss" → "Sửa file", giữ hoa chữ đầu). Space mà GoTat lỡ quên từ đang gõ → đọc từ cuối trong ô để bung (gõ tắt không còn "đứng").
 - **GoTatIME.java**: Enter lúc micro bật → chốt câu, tắt micro, gửi. Ô chat đang có chữ bỗng trống (bấm nút gửi của app) → tắt micro. Hết câu mở lượt nghe mới ngay (bỏ chờ 250ms) + xin Google chờ 2 giây im lặng mới hết câu. Bỏ cơ chế "gửi xong nghe tiếp" của v1.0.9.
 - Bản cũ: `NhatKy/truoc_4muc_15-12b/`.
+
+### 15/12 · Hàng đệm trang ?123 (v1.0.11)
+- **BanPhimView.java**: trang ?123 thêm hàng đệm xanh (không bấm) dưới cùng → đủ 5 hàng như trang chữ, mọi hàng cao 52dp, hàng số 1–0 đứng yên khi chuyển trang. Bản cũ: `NhatKy/truoc_hangdem_15-12/`.

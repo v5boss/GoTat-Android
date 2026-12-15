@@ -26,7 +26,7 @@ public class BanPhimView extends View {
 
     public interface Nghe { void phim(String ma); }
 
-    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU", TRAI = "TRAI", PHAI = "PHAI", SPACE = "SPACE", ENTER = "ENTER";
+    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU", TRAI = "TRAI", PHAI = "PHAI", SPACE = "SPACE", ENTER = "ENTER", DEM = "DEM";
 
     static final class Phim {
         final String ma;
@@ -122,6 +122,11 @@ public class BanPhimView extends View {
         s4.add(1, new Phim(",", 1));
         s4.remove(2);                 // trang số: "," thay chỗ VI/EN
         trangSo.add(s4);
+        // hàng đệm xanh (không bấm): trang ?123 đủ 5 hàng như trang chữ → hàng nào cũng cao bằng nhau,
+        // hàng số 1–0 đứng yên khi chuyển trang, không giật
+        List<Phim> dem = new ArrayList<>();
+        dem.add(new Phim(DEM, 10));
+        trangSo.add(dem);
 
         trang = trangChu;
         setHapticFeedbackEnabled(true);
@@ -237,6 +242,7 @@ public class BanPhimView extends View {
                 boolean bam = false;
                 for (Phim d : dangBam) if (d == p) bam = true;
                 if (p.ma.equals(MIC)) { veMicPhim(c, p, bam, r); continue; }
+                if (p.ma.equals(DEM)) { nen.setColor(0xFF2E9E57); c.drawRoundRect(p.o, r, r, nen); continue; }
                 int mau;
                 if (p.ma.equals(ENTER)) mau = bam ? 0xFF237A43 : 0xFF2E9E57;
                 else if (p.dacBiet() && !p.ma.equals(SPACE)) mau = bam ? 0xFFB4BAC2 : 0xFFD0D4DA;
@@ -339,7 +345,7 @@ public class BanPhimView extends View {
         float kc = Float.MAX_VALUE;
         for (List<Phim> hang : trang) {
             for (Phim p : hang) {
-                if (p.ma.isEmpty()) continue;
+                if (p.ma.isEmpty() || p.ma.equals(DEM)) continue;
                 if (p.o.contains(x, y)) return p;
                 // chạm vào khe giữa 2 phím → phím gần nhất
                 float dx = Math.max(Math.max(p.o.left - x, 0), x - p.o.right);
