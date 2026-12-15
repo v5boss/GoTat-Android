@@ -26,7 +26,7 @@ public class BanPhimView extends View {
 
     public interface Nghe { void phim(String ma); }
 
-    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU", TRAI = "TRAI", PHAI = "PHAI", SPACE = "SPACE", ENTER = "ENTER", DEM = "DEM";
+    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU", TRAI = "TRAI", PHAI = "PHAI", SPACE = "SPACE", ENTER = "ENTER", KH = "KH";
 
     static final class Phim {
         final String ma;
@@ -37,7 +37,8 @@ public class BanPhimView extends View {
     }
 
     private final List<List<Phim>> trangChu = new ArrayList<>();
-    private final List<List<Phim>> trangSo = new ArrayList<>();
+    private final List<List<Phim>> trangSo = new ArrayList<>();     // trang 123 (giống iPhone)
+    private final List<List<Phim>> trangKH = new ArrayList<>();     // trang #+=
     private List<List<Phim>> trang;
 
     private Nghe nghe;
@@ -111,25 +112,38 @@ public class BanPhimView extends View {
         trangChu.add(r3);
         trangChu.add(hangDuoi(SO, "."));
 
+        // 2 trang ký hiệu theo bàn phím iPhone tiếng Việt (₫ thay $), mỗi trang 5 hàng như trang chữ →
+        // hàng số trên cùng và hàng micro / Space / Enter dưới cùng đứng yên ở cả 3 trang
         hang(trangSo, "1 2 3 4 5 6 7 8 9 0");
-        hang(trangSo, "@ # $ _ & - + ( ) /");
-        List<Phim> s3 = new ArrayList<>();
-        s3.add(new Phim("=", 1.5f));
-        for (String s : "* \" ' : ; ! ?".split(" ")) s3.add(new Phim(s, 1));
-        s3.add(new Phim(DEL, 1.5f));
-        trangSo.add(s3);
-        List<Phim> s4 = hangDuoi(CHU, ".");
-        s4.add(1, new Phim(",", 1));
-        s4.remove(2);                 // trang số: "," thay chỗ VI/EN
-        // hàng đệm xanh (không bấm), nằm ngay trên hàng micro: trang ?123 đủ 5 hàng như trang chữ →
-        // hàng số 1–0 (trên cùng) và hàng micro / Space / Enter (dưới cùng) đứng yên khi chuyển trang
-        List<Phim> dem = new ArrayList<>();
-        dem.add(new Phim(DEM, 10));
-        trangSo.add(dem);
-        trangSo.add(s4);
+        hang(trangSo, "- / : ; ( ) ₫ & @ \"");
+        hang(trangSo, "[ ] { } # % ^ * + =");
+        trangSo.add(hangDau(KH));
+        trangSo.add(hangDuoiKH());
+
+        hang(trangKH, "1 2 3 4 5 6 7 8 9 0");
+        hang(trangKH, "_ \\ | ~ < > $ ¥ € •");
+        hang(trangKH, "£ ° × ÷ ± ≈ ≠ ≤ ≥ …");
+        trangKH.add(hangDau(SO));
+        trangKH.add(hangDuoiKH());
 
         trang = trangChu;
         setHapticFeedbackEnabled(true);
+    }
+
+    /** hàng 4 kiểu iPhone: [đổi trang] . , ? ! ' [⌫] */
+    private static List<Phim> hangDau(String doiTrang) {
+        List<Phim> r = new ArrayList<>();
+        r.add(new Phim(doiTrang, 1.5f));
+        for (String s : ". , ? ! '".split(" ")) r.add(new Phim(s, 1.4f));
+        r.add(new Phim(DEL, 1.5f));
+        return r;
+    }
+
+    /** hàng dưới trang ký hiệu: như trang chữ, "," thay chỗ VI/EN → micro, Space, Enter đúng chỗ */
+    private static List<Phim> hangDuoiKH() {
+        List<Phim> r = hangDuoi(CHU, ".");
+        r.set(1, new Phim(",", 1));
+        return r;
     }
 
     private static void hang(List<List<Phim>> t, String keys) {
@@ -157,7 +171,9 @@ public class BanPhimView extends View {
 
     public void datNhanEnter(String s) { nhanEnter = s; invalidate(); }
 
-    public void trangSo(boolean so) { trang = so ? trangSo : trangChu; tinhViTri(); invalidate(); }
+    public void trangSo(boolean so) { datTrang(so ? trangSo : trangChu); }
+
+    private void datTrang(List<List<Phim>> t) { trang = t; tinhViTri(); invalidate(); }
 
     /** viết hoa tự động đầu câu (không đè khi đang khoá hoa) */
     public void hoaTuDong(boolean hoa) {
@@ -242,7 +258,6 @@ public class BanPhimView extends View {
                 boolean bam = false;
                 for (Phim d : dangBam) if (d == p) bam = true;
                 if (p.ma.equals(MIC)) { veMicPhim(c, p, bam, r); continue; }
-                if (p.ma.equals(DEM)) { nen.setColor(0xFF2E9E57); c.drawRoundRect(p.o, r, r, nen); continue; }
                 int mau;
                 if (p.ma.equals(ENTER)) mau = bam ? 0xFF237A43 : 0xFF2E9E57;
                 else if (p.dacBiet() && !p.ma.equals(SPACE)) mau = bam ? 0xFFB4BAC2 : 0xFFD0D4DA;
@@ -312,7 +327,8 @@ public class BanPhimView extends View {
         switch (p.ma) {
             case SHIFT: t = shift == 2 ? "⇪" : "⇧"; if (shift > 0) mau = 0xFF2E9E57; dam = shift > 0; break;
             case DEL: t = "⌫"; break;
-            case SO: t = "?123"; co = 15 * dp; break;
+            case SO: t = trang == trangKH ? "123" : "?123"; co = 15 * dp; break;
+            case KH: t = "#+="; co = 15 * dp; break;
             case CHU: t = "ABC"; co = 15 * dp; break;
             case VE: t = tiengViet ? "VI" : "EN"; co = 15 * dp; dam = true; mau = tiengViet ? 0xFF2E9E57 : 0xFF5F6368; break;
             case SPACE: {                 // 2 dòng: tên + số điện thoại
@@ -345,7 +361,7 @@ public class BanPhimView extends View {
         float kc = Float.MAX_VALUE;
         for (List<Phim> hang : trang) {
             for (Phim p : hang) {
-                if (p.ma.isEmpty() || p.ma.equals(DEM)) continue;
+                if (p.ma.isEmpty()) continue;
                 if (p.o.contains(x, y)) return p;
                 // chạm vào khe giữa 2 phím → phím gần nhất
                 float dx = Math.max(Math.max(p.o.left - x, 0), x - p.o.right);
@@ -447,6 +463,7 @@ public class BanPhimView extends View {
             return;
         }
         if (p.ma.equals(SO)) { trangSo(true); return; }
+        if (p.ma.equals(KH)) { datTrang(trangKH); return; }
         if (p.ma.equals(CHU)) { trangSo(false); return; }
         if (nghe == null) return;
         if (!p.dacBiet() && Character.isLetter(p.ma.charAt(0))) {

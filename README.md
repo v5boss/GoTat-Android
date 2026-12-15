@@ -47,3 +47,6 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 
 ### 15/12 · Dời hàng đệm lên trên hàng micro (v1.0.12)
 - **BanPhimView.java**: hàng đệm xanh trang ?123 nằm giữa hàng ký hiệu và hàng micro → hàng số và hàng micro/Space/Enter đứng yên khi chuyển trang. Bản cũ: `NhatKy/truoc_doidem_15-12/`.
+
+### 15/12 · 2 trang ký hiệu kiểu iPhone (v1.0.13)
+- **BanPhimView.java**: trang 123 (`- / : ; ( ) ₫ & @ "`, `[ ] { } # % ^ * + =`, `#+= . , ? ! ' ⌫`) và trang #+= (`_ \ | ~ < > $ ¥ € •`, `£ ° × ÷ ± ≈ ≠ ≤ ≥ …`, `123 . , ? ! ' ⌫`); bỏ hàng đệm. Cả 3 trang 5 hàng → hàng số và hàng micro/Space/Enter đứng yên. Bản cũ: `NhatKy/truoc_kyhieu_15-12/`.

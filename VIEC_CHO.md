@@ -118,3 +118,22 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
 ## 10. Dời hàng đệm lên ngay trên hàng micro (15/12 21:33) — ✅ ĐÃ SỬA 15/12 21:35 (v1.0.12)
 - Hiện trạng v1.0.11: trang ?123 = số · ký hiệu · ký hiệu · hàng micro (ABC , 🎤 ␣ . ↵) · **đệm** (dưới cùng).
 - Hướng sửa (BanPhimView): chèn hàng đệm vào giữa hàng ký hiệu thứ 3 và hàng micro → hàng số (trên cùng) và hàng micro / Space / Enter (dưới cùng) đều đứng yên đúng chỗ như trang chữ.
+
+## 11. Trang ?123 thiếu 1 hàng ký tự (15/12 21:38) — ✅ ĐÃ SỬA 15/12 21:45 (v1.0.13)
+- Hiện trạng v1.0.12: trang ?123 = `1–0` · `@ # $ _ & - + ( ) /` · `= * " ' : ; ! ? ⌫` · đệm xanh · hàng micro. Chưa có: % ^ ~ ` | \ < > [ ] { } ₫ € …
+- Hướng sửa: thay hàng đệm bằng 1 hàng ký tự thật → vẫn đủ 5 hàng, không giật, hàng số và hàng micro vẫn đứng yên.
+- Câu hỏi 18: hàng ký tự thêm gồm gì?
+  - a. `% ^ ~ | \ < > [ ] ₫`
+  - b. `% ~ < > [ ] { } ₫ €`
+  - c. giữ hàng đệm xanh, không thêm
+- 21:39 Boss: trình bày hàng ký tự giống iPhone. iPhone: trang 123 = `1–0` · `- / : ; ( ) $ & @ "` · `#+= . , ? ! ' ⌫`; trang #+= = `[ ] { } # % ^ * + =` · `_ \ | ~ < > € £ ¥ •` · `123 . , ? ! ' ⌫`.
+- Câu hỏi 19 (thay câu 18): kiểu nào?
+  - a. gộp 1 trang theo thứ tự iPhone, khỏi bấm #+= (5 hàng, bỏ đệm):
+    `1–0` · `- / : ; ( ) $ & @ "` · `[ ] { } # % ^ * + =` · `_ \ | ~ . , ? ! ' ⌫` · hàng micro
+  - b. đúng iPhone 2 trang (123 và #+=, phím #+= để chuyển), giữ hàng đệm xanh
+- 21:40 Boss gửi ảnh bàn phím iPhone (123 có ₫ thay $; #+=), giao mình tự thiết kế, không hỏi nữa. **Chốt thiết kế (bỏ câu 18, 19):**
+  - Trang chữ giữ nguyên. Hai trang ký hiệu theo đúng iPhone (Boss quen tay), mỗi trang đủ 5 hàng → **bỏ hàng đệm**, hàng số trên cùng và hàng micro dưới cùng đứng yên ở cả 3 trang.
+  - Trang 123: `1–0` · `- / : ; ( ) ₫ & @ "` · `[ ] { } # % ^ * + =` · `#+= . , ? ! ' ⌫` · `ABC , 🎤 ␣ . ↵`
+  - Trang #+=: `1–0` · `_ \ | ~ < > $ ¥ € •` · `£ ° × ÷ ± ≈ ≠ ≤ ≥ …` · `123 . , ? ! ' ⌫` · `ABC , 🎤 ␣ . ↵`
+  - Lý do: ký tự hay dùng (₫ % + = # @ ( ) - /) dồn hết vào trang 123 → hiếm khi phải sang #+=; trang #+= thêm hàng ký hiệu tính toán (× ÷ ± ≈ ≠ ≤ ≥ °) và tiền tệ, hợp việc tài chính. Dùng " ' thẳng (không ″ ′ cong) để dán vào web/Excel không lỗi.
+- 21:42 Boss: "sửa file" → làm đúng thiết kế đã chốt.
