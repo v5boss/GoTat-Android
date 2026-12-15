@@ -154,6 +154,8 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     public void phim(String ma) {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
+        // đang bật micro mà bấm phím khác → tắt micro, giữ chữ đã nói, rồi gõ bình thường
+        if (banPhim != null && banPhim.dangNghe() && !ma.equals(BanPhimView.MIC)) tatNghe();
         switch (ma) {
             case BanPhimView.DEL:
                 if (oThuong) o.phimXoa(); else bo.xoa(o);
@@ -170,6 +172,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
                 banPhim.datTiengViet(bo.ch.tiengViet && !oThuong);
                 break;
             case BanPhimView.MIC:
+                if (banPhim != null && banPhim.dangNghe()) { tatNghe(); break; }   // chạm lần nữa = tắt
                 if (bo.dangGo()) ic.finishComposingText();
                 bo.reset();
                 batNghe();
@@ -179,14 +182,6 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
                 bo.reset();
                 moGiongNoi();
                 break;
-            case BanPhimView.NGHE_HUY:
-            case BanPhimView.NGHE_XONG:
-                tatNghe();
-                break;
-            case BanPhimView.NGHE_TRON:
-                if (dangThu) { if (sr != null) sr.stopListening(); }   // đang thu → dừng, lấy chữ
-                else nghe();                                           // đang dừng → nghe tiếp
-                return;
             default:
                 if (oThuong) {
                     o.chen(ma);
@@ -239,7 +234,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     private final Handler h = new Handler(Looper.getMainLooper());
     private SpeechRecognizer sr;
     private boolean dangThu = false;     // micro đang mở
-    private int lanIm = 0;               // số lần liền không nghe thấy gì → tự về bàn phím
+    private int lanIm = 0;               // số lần liền không nghe thấy gì → tự tắt micro
     private String tienTo = "";          // dấu cách / viết hoa đầu đoạn
     private boolean hoaDau = false;
 
@@ -332,7 +327,6 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             if (t == null || t.trim().isEmpty()) return;
             InputConnection ic = getCurrentInputConnection();
             if (ic != null) ic.setComposingText(sua(t), 1);        // chữ hiện dần ngay trong ô
-            if (banPhim != null) banPhim.datChuNghe(t.trim());
         }
         @Override public void onResults(Bundle b) {
             dangThu = false;
@@ -343,9 +337,8 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
                 else { ic.setComposingText(t, 1); ic.finishComposingText(); }
             }
             if (banPhim == null || !banPhim.dangNghe()) return;
-            banPhim.datChuNghe("");
             if (t.isEmpty()) lanIm++; else lanIm = 0;
-            if (lanIm >= 2) { tatNghe(); return; }
+            if (lanIm >= 3) { tatNghe(); return; }
             h.postDelayed(GoTatIME.this::nghe, 250);                 // nói tiếp được luôn
         }
         @Override public void onError(int loi) {
@@ -357,8 +350,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             switch (loi) {
                 case SpeechRecognizer.ERROR_NO_MATCH:
                 case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
-                    if (++lanIm >= 2) { tatNghe(); return; }
-                    banPhim.datChuNghe("");
+                    if (++lanIm >= 3) { tatNghe(); return; }
                     h.postDelayed(GoTatIME.this::nghe, 250);
                     return;
                 case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
@@ -368,10 +360,11 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
                 case SpeechRecognizer.ERROR_NETWORK:
                 case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
                 case SpeechRecognizer.ERROR_SERVER:
-                    banPhim.datChuNghe("Mất mạng — chạm vòng tròn để thử lại");
+                    tatNghe();
+                    Toast.makeText(GoTatIME.this, "Giọng nói cần mạng — thử lại sau", Toast.LENGTH_SHORT).show();
                     return;
                 default:
-                    banPhim.datChuNghe("Chạm vòng tròn để nói lại");
+                    tatNghe();
             }
         }
         @Override public void onEvent(int t, Bundle b) { }

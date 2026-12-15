@@ -8,8 +8,6 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.SystemClock;
-import android.text.TextUtils;
-import android.text.TextPaint;
 import android.os.Looper;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -22,14 +20,13 @@ import java.util.List;
  * Bàn phím vẽ tay (sáng, gọn kiểu Gboard): QWERTY + trang số / ký hiệu.
  * Hàng dưới: ?123 · VI/EN · 🎤 · Space · . · ↵
  * Bấm là ăn ngay lúc chạm (gõ nhanh nhiều ngón không sót phím). Giữ ⌫ = xoá liên tục.
- * 🎤: chạm = nghe ngay trong bàn phím (không đổi bàn phím → không giật); giữ = bàn phím giọng nói Google.
+ * 🎤: chạm = phím tô xanh + thở theo giọng, chữ vào thẳng ô; chạm lần nữa = tắt. Giữ = bàn phím giọng nói Google.
  */
 public class BanPhimView extends View {
 
     public interface Nghe { void phim(String ma); }
 
-    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU",
-            NGHE_HUY = "NGHE_HUY", NGHE_XONG = "NGHE_XONG", NGHE_TRON = "NGHE_TRON", SPACE = "SPACE", ENTER = "ENTER";
+    static final String SHIFT = "SHIFT", DEL = "DEL", SO = "SO", CHU = "CHU", VE = "VE", MIC = "MIC", MIC_GIU = "MIC_GIU", SPACE = "SPACE", ENTER = "ENTER";
 
     static final class Phim {
         final String ma;
@@ -56,18 +53,14 @@ public class BanPhimView extends View {
     private final float dp;
     private final float caoPhim, khe, bo;
 
-    // ---- chế độ nghe giọng nói ----
-    private boolean dangNghe = false;      // true: đang hiện màn nghe
-    private boolean micMo = false;          // true: micro đang thu (vòng tròn xanh), false: đang chờ / xử lý
-    private float hienNghe = 0;             // 0 = bàn phím, 1 = màn nghe (chuyển mờ dần cho êm)
-    private long lanDoi = 0;
+    // ---- 🎤 đang nghe: phím mic tô xanh + thở ----
+    private boolean dangNghe = false;      // đang bật chế độ micro
+    private boolean micMo = false;          // micro đang thu thật (false: đang chờ / xử lý giữa 2 câu)
     private float mucDich = 0, muc = 0;     // độ to giọng nói (làm mượt)
-    private String chuNghe = "";
-    private final RectF oHuy = new RectF(), oXong = new RectF();
-    private final TextPaint chuNho = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private float sang = 0;                 // 0 xám → 1 xanh (đổi màu êm)
+    private long lanVe = 0;
     private final Path duongMic = new Path();
-    private final RectF oCung = new RectF();
-    private static final long CHUYEN = 160;   // ms chuyển cảnh
+    private final RectF oCung = new RectF(), oSang = new RectF();
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private boolean daGiuMic = false;
@@ -93,7 +86,6 @@ public class BanPhimView extends View {
         bo = 7 * dp;
         chu.setTextAlign(Paint.Align.CENTER);
         chu.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-        chuNho.setTextAlign(Paint.Align.CENTER);
 
         hang(trangChu, "q w e r t y u i o p");
         List<Phim> r2 = new ArrayList<>();
@@ -160,14 +152,12 @@ public class BanPhimView extends View {
 
     public boolean chuHoa() { return shift > 0; }
 
-    /** bật / tắt màn nghe (mờ dần qua lại, kích thước bàn phím giữ nguyên → không nhảy) */
+    /** bật / tắt chế độ micro: chỉ phím 🎤 đổi, bàn phím giữ nguyên */
     public void batNghe(boolean bat) {
         if (bat == dangNghe) return;
         dangNghe = bat;
-        lanDoi = SystemClock.uptimeMillis() - (long) ((bat ? hienNghe : 1 - hienNghe) * CHUYEN);
-        if (bat) { chuNghe = ""; micMo = false; muc = mucDich = 0; }
-        h.removeCallbacks(lapXoa);
-        for (int k = 0; k < dangBam.length; k++) dangBam[k] = null;
+        if (!bat) { micMo = false; mucDich = 0; }
+        lanVe = SystemClock.uptimeMillis();
         postInvalidateOnAnimation();
     }
 
@@ -177,8 +167,6 @@ public class BanPhimView extends View {
 
     /** độ to 0..1 từ micro */
     public void datMuc(float m) { mucDich = Math.max(0, Math.min(1, m)); }
-
-    public void datChuNghe(String s) { chuNghe = s == null ? "" : s; postInvalidateOnAnimation(); }
 
     /** gõ xong 1 chữ: hoa 1 chữ thì tắt */
     public void daGoChu() { if (shift == 1) { shift = 0; invalidate(); } }
@@ -217,24 +205,14 @@ public class BanPhimView extends View {
     @Override
     protected void onDraw(Canvas c) {
         c.drawColor(0xFFE8EAED);
-        // tiến độ chuyển cảnh
-        float t = Math.min(1f, (SystemClock.uptimeMillis() - lanDoi) / (float) CHUYEN);
-        float dich = dangNghe ? 1 : 0;
-        hienNghe = dangNghe ? Math.max(hienNghe, t) : Math.min(hienNghe, 1 - t);
-        if (t >= 1) hienNghe = dich;
-        float e = hienNghe * hienNghe * (3 - 2 * hienNghe);   // êm đầu êm cuối
-
-        if (e < 1) {
-            if (e > 0) c.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (255 * (1 - e)));
-            vePhim(c);
-            if (e > 0) c.restore();
-        }
-        if (e > 0) {
-            if (e < 1) c.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (255 * e));
-            veNghe(c);
-            if (e < 1) c.restore();
-        }
-        if (hienNghe != dich || dangNghe) postInvalidateOnAnimation();
+        long now = SystemClock.uptimeMillis();
+        float buoc = Math.min(1f, (now - lanVe) / 150f);       // ~150 ms để đổi màu xám ↔ xanh
+        lanVe = now;
+        sang += ((dangNghe ? 1 : 0) - sang) * Math.min(1f, buoc * 1.6f + 0.08f);
+        if (Math.abs(sang - (dangNghe ? 1 : 0)) < 0.01f) sang = dangNghe ? 1 : 0;
+        muc += (mucDich - muc) * 0.2f;                          // làm mượt độ to, không nhảy
+        vePhim(c);
+        if (dangNghe || sang > 0 || muc > 0.01f) postInvalidateOnAnimation();
     }
 
     private void vePhim(Canvas c) {
@@ -244,6 +222,7 @@ public class BanPhimView extends View {
                 if (p.ma.isEmpty()) continue;
                 boolean bam = false;
                 for (Phim d : dangBam) if (d == p) bam = true;
+                if (p.ma.equals(MIC)) { veMicPhim(c, p, bam, r); continue; }
                 int mau;
                 if (p.ma.equals(ENTER)) mau = bam ? 0xFF237A43 : 0xFF2E9E57;
                 else if (p.dacBiet() && !p.ma.equals(SPACE)) mau = bam ? 0xFFB4BAC2 : 0xFFD0D4DA;
@@ -257,49 +236,32 @@ public class BanPhimView extends View {
         }
     }
 
-    private void veNghe(Canvas c) {
-        float w = getWidth(), hgt = getHeight();
-        long now = SystemClock.uptimeMillis();
-        muc += (mucDich - muc) * 0.22f;                     // làm mượt độ to, không nhảy giật
-        float cx = w / 2, cy = hgt * 0.47f;
-        float R = 36 * dp;
-
-        // vòng sóng theo giọng nói + nhịp thở nhẹ
-        if (micMo) {
-            float tho = (float) (0.5 + 0.5 * Math.sin(now / 420.0));
-            nen.setColor(0x1A2E9E57);
-            c.drawCircle(cx, cy, R + (14 + 10 * tho) * dp + 34 * dp * muc, nen);
-            nen.setColor(0x332E9E57);
-            c.drawCircle(cx, cy, R + (6 + 4 * tho) * dp + 18 * dp * muc, nen);
+    /** phím 🎤: xám bình thường; bật → xanh, quầng sáng thở nhẹ + phồng theo giọng nói */
+    private void veMicPhim(Canvas c, Phim p, boolean bam, float r) {
+        if (sang <= 0) {
+            nen.setColor(bam ? 0xFFB4BAC2 : 0xFFD0D4DA);
+            c.drawRoundRect(p.o, r, r, nen);
+            veMic(c, p.o.centerX(), p.o.centerY(), 13 * dp, 0xFF3C4043);
+            return;
         }
-        nen.setColor(micMo ? 0xFF2E9E57 : 0xFFB4BAC2);
-        c.drawCircle(cx, cy, R, nen);
-        veMic(c, cx, cy, R * 0.5f, 0xFFFFFFFF);
+        float tho = micMo ? (float) (0.5 + 0.5 * Math.sin(SystemClock.uptimeMillis() / 380.0)) : 0;
+        float lan = (1f + 1.5f * tho + 2.5f * muc) * dp * sang;    // quầng sáng lan ra khe giữa phím
+        oSang.set(p.o.left - lan, p.o.top - lan, p.o.right + lan, p.o.bottom + lan);
+        nen.setColor(tron(0x002E9E57, micMo ? 0x552E9E57 : 0x332E9E57, sang));
+        c.drawRoundRect(oSang, r + lan, r + lan, nen);
+        nen.setColor(tron(0xFFD0D4DA, micMo ? 0xFF2E9E57 : 0xFF5DB57E, sang));
+        c.drawRoundRect(p.o, r, r, nen);
+        float co = 13 * dp * (1 + 0.06f * tho + 0.14f * muc);
+        veMic(c, p.o.centerX(), p.o.centerY(), co, tron(0xFF3C4043, 0xFFFFFFFF, sang));
+    }
 
-        // chữ: đang nói gì / trạng thái
-        String dong = chuNghe.isEmpty() ? (micMo ? (tiengViet ? "Mời nói… (Tiếng Việt)" : "Speak now… (English)") : "Chạm vòng tròn để nói") : chuNghe;
-        chuNho.setTextSize((chuNghe.isEmpty() ? 15 : 18) * dp);
-        chuNho.setColor(chuNghe.isEmpty() ? 0xFF5F6368 : 0xFF202124);
-        float rongMax = w - 32 * dp;
-        CharSequence hien = TextUtils.ellipsize(dong, chuNho, rongMax, TextUtils.TruncateAt.START);
-        c.drawText(hien, 0, hien.length(), cx, bo + 30 * dp, chuNho);
-
-        // 2 nút dưới: ⌨ về bàn phím · Xong
-        float y0 = hgt - bo - caoPhim, r = 7 * dp;
-        oHuy.set(khe + 8 * dp, y0, khe + 8 * dp + w * 0.28f, y0 + caoPhim);
-        oXong.set(w - khe - 8 * dp - w * 0.28f, y0, w - khe - 8 * dp, y0 + caoPhim);
-        nen.setColor(0xFFD0D4DA);
-        c.drawRoundRect(oHuy, r, r, nen);
-        nen.setColor(0xFF2E9E57);
-        c.drawRoundRect(oXong, r, r, nen);
-        chu.setFakeBoldText(true);
-        chu.setTextSize(15 * dp);
-        Paint.FontMetrics fm = chu.getFontMetrics();
-        float dy = -(fm.ascent + fm.descent) / 2;
-        chu.setColor(0xFF202124);
-        c.drawText("⌨  Bàn phím", oHuy.centerX(), oHuy.centerY() + dy, chu);
-        chu.setColor(0xFFFFFFFF);
-        c.drawText("Xong", oXong.centerX(), oXong.centerY() + dy, chu);
+    private static int tron(int a, int b, float t) {
+        int r = 0;
+        for (int sh = 0; sh < 32; sh += 8) {
+            int x = (a >>> sh) & 0xFF, y = (b >>> sh) & 0xFF;
+            r |= (Math.round(x + (y - x) * t) & 0xFF) << sh;
+        }
+        return r;
     }
 
     /** vẽ hình micro bằng nét (rõ, đều trên mọi máy — không phụ thuộc emoji) */
@@ -333,7 +295,6 @@ public class BanPhimView extends View {
             case SO: t = "?123"; co = 15 * dp; break;
             case CHU: t = "ABC"; co = 15 * dp; break;
             case VE: t = tiengViet ? "VI" : "EN"; co = 15 * dp; dam = true; mau = tiengViet ? 0xFF2E9E57 : 0xFF5F6368; break;
-            case MIC: veMic(c, p.o.centerX(), p.o.centerY(), 13 * dp, 0xFF3C4043); return;
             case SPACE: t = tiengViet ? "🍀 GoTat" : "GoTat · EN"; co = 13 * dp; mau = 0xFF80868B; break;
             case ENTER: t = nhanEnter; co = nhanEnter.length() > 1 ? 14 * dp : 22 * dp; mau = 0xFFFFFFFF; dam = true; break;
             default:
@@ -372,7 +333,6 @@ public class BanPhimView extends View {
         int i = e.getActionIndex();
         int id = e.getPointerId(i);
         if (id >= dangBam.length) return true;
-        if (dangNghe) { chamNghe(e, a, i); return true; }
         switch (a) {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN: {
@@ -405,16 +365,6 @@ public class BanPhimView extends View {
             default:
                 return true;
         }
-    }
-
-    private void chamNghe(MotionEvent e, int a, int i) {
-        if (a != MotionEvent.ACTION_UP && a != MotionEvent.ACTION_POINTER_UP) return;
-        if (hienNghe < 0.6f || nghe == null) return;           // đang chuyển cảnh: bỏ qua chạm lỡ
-        float x = e.getX(i), y = e.getY(i);
-        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        if (oHuy.contains(x, y)) nghe.phim(NGHE_HUY);
-        else if (oXong.contains(x, y)) nghe.phim(NGHE_XONG);
-        else nghe.phim(NGHE_TRON);
     }
 
     private void bam(Phim p) {
