@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GoTat</string>
+    <string name="ime_name">GoTat (Telex)</string>
+    <string name="subtype_vi">Tiếng Việt (Telex)</string>
+</resources>

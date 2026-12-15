@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.boss.gotat'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.boss.gotat'
+        minSdk 24
+        targetSdk 34
+        // mỗi lần GitHub build tự tăng số bản (để cài đè bản cũ được)
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    // ký bằng 1 khoá cố định trong repo → bản mới cài đè bản cũ, không phải gỡ
+    signingConfigs {
+        gotat {
+            storeFile file('gotat.keystore')
+            storePassword 'gotat123'
+            keyAlias 'gotat'
+            keyPassword 'gotat123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.gotat
+        }
+        debug {
+            signingConfig signingConfigs.gotat
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
