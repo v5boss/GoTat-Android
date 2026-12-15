@@ -4,6 +4,8 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -244,6 +246,18 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     private boolean daCam = false;
     private final Runnable moTieng = this::moLaiTieng;
 
+    /** rung nhẹ 1 cái (bật / tắt micro) — không phụ thuộc cài đặt "rung khi chạm" của máy */
+    @SuppressWarnings("deprecation")
+    private void rung() {
+        try {
+            Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= 29) v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK));
+            else if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(18, 90));
+            else v.vibrate(18);
+        } catch (Exception ignored) { }
+    }
+
     private void camTieng() {
         h.removeCallbacks(moTieng);
         if (daCam) return;
@@ -283,6 +297,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         }
         lanIm = 0;
         camTieng();
+        rung();
         banPhim.batNghe(true);
         nghe();
     }
@@ -316,6 +331,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     }
 
     private void tatNghe() {
+        if (banPhim != null && banPhim.dangNghe()) rung();     // đang bật mới rung báo tắt
         h.removeCallbacksAndMessages(null);
         dangThu = false;
         if (sr != null) {
