@@ -114,3 +114,7 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - b. nền xanh + chữ trắng "Tài Chính Xanh · 0961.390.340"
 - 21:29 Boss: hàng số phải đứng yên khi chuyển trang → chốt 16a (đệm dưới cùng): hàng 1–0 nằm trên cùng, cao 52dp ở cả 2 trang → đúng chỗ, không xê dịch. Đổi lại: hàng ABC/Space ở ?123 cao hơn 1 hàng so với trang chữ.
 - 21:30 Boss: "sửa file" → 16a, 17a.
+
+## 10. Dời hàng đệm lên ngay trên hàng micro (15/12 21:33) — ✅ ĐÃ SỬA 15/12 21:35 (v1.0.12)
+- Hiện trạng v1.0.11: trang ?123 = số · ký hiệu · ký hiệu · hàng micro (ABC , 🎤 ␣ . ↵) · **đệm** (dưới cùng).
+- Hướng sửa (BanPhimView): chèn hàng đệm vào giữa hàng ký hiệu thứ 3 và hàng micro → hàng số (trên cùng) và hàng micro / Space / Enter (dưới cùng) đều đứng yên đúng chỗ như trang chữ.

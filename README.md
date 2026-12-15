@@ -44,3 +44,6 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 
 ### 15/12 · Hàng đệm trang ?123 (v1.0.11)
 - **BanPhimView.java**: trang ?123 thêm hàng đệm xanh (không bấm) dưới cùng → đủ 5 hàng như trang chữ, mọi hàng cao 52dp, hàng số 1–0 đứng yên khi chuyển trang. Bản cũ: `NhatKy/truoc_hangdem_15-12/`.
+
+### 15/12 · Dời hàng đệm lên trên hàng micro (v1.0.12)
+- **BanPhimView.java**: hàng đệm xanh trang ?123 nằm giữa hàng ký hiệu và hàng micro → hàng số và hàng micro/Space/Enter đứng yên khi chuyển trang. Bản cũ: `NhatKy/truoc_doidem_15-12/`.

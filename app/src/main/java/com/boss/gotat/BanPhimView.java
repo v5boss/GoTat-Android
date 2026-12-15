@@ -121,12 +121,12 @@ public class BanPhimView extends View {
         List<Phim> s4 = hangDuoi(CHU, ".");
         s4.add(1, new Phim(",", 1));
         s4.remove(2);                 // trang số: "," thay chỗ VI/EN
-        trangSo.add(s4);
-        // hàng đệm xanh (không bấm): trang ?123 đủ 5 hàng như trang chữ → hàng nào cũng cao bằng nhau,
-        // hàng số 1–0 đứng yên khi chuyển trang, không giật
+        // hàng đệm xanh (không bấm), nằm ngay trên hàng micro: trang ?123 đủ 5 hàng như trang chữ →
+        // hàng số 1–0 (trên cùng) và hàng micro / Space / Enter (dưới cùng) đứng yên khi chuyển trang
         List<Phim> dem = new ArrayList<>();
         dem.add(new Phim(DEM, 10));
         trangSo.add(dem);
+        trangSo.add(s4);
 
         trang = trangChu;
         setHapticFeedbackEnabled(true);
