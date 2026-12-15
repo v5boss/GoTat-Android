@@ -137,3 +137,20 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - Trang #+=: `1–0` · `_ \ | ~ < > $ ¥ € •` · `£ ° × ÷ ± ≈ ≠ ≤ ≥ …` · `123 . , ? ! ' ⌫` · `ABC , 🎤 ␣ . ↵`
   - Lý do: ký tự hay dùng (₫ % + = # @ ( ) - /) dồn hết vào trang 123 → hiếm khi phải sang #+=; trang #+= thêm hàng ký hiệu tính toán (× ÷ ± ≈ ≠ ≤ ≥ °) và tiền tệ, hợp việc tài chính. Dùng " ' thẳng (không ″ ′ cong) để dán vào web/Excel không lỗi.
 - 21:42 Boss: "sửa file" → làm đúng thiết kế đã chốt.
+
+## 12. Kích cỡ / khoảng cách phím theo iPhone (15/12 21:46) — ✅ ĐÃ SỬA 15/12 22:00 (v1.0.14)
+- Đo trên ảnh Boss gửi (bề ngang bàn phím 1424px; quy ra pt iPhone ≈ 1424/393):
+  - phím chữ: rộng 123px, cao ~146px → **cao ≈ 1,19 × rộng** (phím dọc, không vuông)
+  - khe ngang giữa 2 phím: 20px = **14% bước phím** (bước 142px); khe dọc: ~37px ≈ **2 × khe ngang**
+  - lề trái/phải: 10px (½ khe); hàng ASDF thụt vào ½ phím (71px)
+  - ⇧ / ⌫: 166px (≈1,35 phím), cách Z / M 49px (khe rộng hơn hẳn → khó bấm nhầm)
+  - hàng 4 trang ký hiệu: #+= / 123 / ⌫ 165px, 5 phím . , ? ! ' mỗi phím 180px, cách phím đặc biệt 49px
+  - hàng dưới: 123 158 · 😀 159 · Space 691 (≈ 48%) · Nhập 335 (≈ 23%)
+  - trên phím hàng đầu ~28px, dưới hàng cuối ~69px (chừa vạch Home)
+- GoTat hiện tại: phím cao 52dp, khe ngang = khe dọc = 5dp, ⇧/⌫ 1,5 phím sát Z/M, hàng dưới chia 1,5·1·1·4·1·1,5.
+- Hướng sửa (BanPhimView.tinhViTri / hằng số): tính theo tỷ lệ iPhone từ bề ngang màn hình: bước phím = (rộng − lề)/10, khe ngang 14% bước, phím cao 1,19 × bề rộng phím, khe dọc 2 × khe ngang; ⇧/⌫ 1,35 phím + khe 49/142 bước; hàng 4 ký hiệu như iPhone; hàng dưới giữ 6 phím của GoTat (?123 · VI · 🎤 · Space · . · ↵) nhưng Space ≈ 48%, Enter ≈ 23%. Bàn phím 5 hàng (có hàng số) nên cao hơn iPhone 1 hàng.
+
+## 13. Hàng phép tính (chế riêng cho Tài Chính Xanh) có chút màu xanh (15/12 21:47) — ✅ ĐÃ SỬA 15/12 22:00 (v1.0.14)
+- 21:51 Boss đính chính: là hàng `£ ° × ÷ ± ≈ ≠ ≤ ≥ …` ở trang #+= (không phải hàng số).
+- Thiết kế chốt: 10 phím hàng này nền xanh rất nhạt `#E8F5EC`, ký hiệu màu xanh Enter `#2E9E57`; bấm xuống nền `#C9E8D3`. Hàng khác giữ trắng → nhìn vào biết ngay hàng riêng của Tài Chính Xanh.
+- 21:55 Boss: "sửa file" → #12 + #13. Hàng dưới chia 1,25·1·1·4·1·1,75 (giữ VI, 🎤, "." nên Space 40%, Enter 17,5% — không đạt 48%/23% của iPhone vì iPhone ít phím hơn).

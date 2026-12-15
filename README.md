@@ -50,3 +50,6 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 
 ### 15/12 · 2 trang ký hiệu kiểu iPhone (v1.0.13)
 - **BanPhimView.java**: trang 123 (`- / : ; ( ) ₫ & @ "`, `[ ] { } # % ^ * + =`, `#+= . , ? ! ' ⌫`) và trang #+= (`_ \ | ~ < > $ ¥ € •`, `£ ° × ÷ ± ≈ ≠ ≤ ≥ …`, `123 . , ? ! ' ⌫`); bỏ hàng đệm. Cả 3 trang 5 hàng → hàng số và hàng micro/Space/Enter đứng yên. Bản cũ: `NhatKy/truoc_kyhieu_15-12/`.
+
+### 15/12 · Cỡ phím kiểu iPhone + hàng phép tính xanh (v1.0.14)
+- **BanPhimView.java**: cỡ phím tính theo bề ngang máy với tỷ lệ đo từ iPhone: khe ngang 14% bước phím, phím cao 1,19 × bề rộng (giới hạn 38–54dp), khe dọc 1,85 × khe ngang, lề ½ khe; ⇧ ⌫ #+= 123 hẹp 1,165 phím, khe tới phím chữ rộng; hàng dưới 1,25·1·1·4·1·1,75; vùng chạm phủ cả khe (không chỗ chết). Hàng `£ ° × ÷ ± ≈ ≠ ≤ ≥ …` nền xanh nhạt, ký hiệu xanh Enter. Bản cũ: `NhatKy/truoc_cophim_15-12/`.

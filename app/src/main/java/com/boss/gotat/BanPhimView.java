@@ -30,9 +30,14 @@ public class BanPhimView extends View {
 
     static final class Phim {
         final String ma;
-        final float rong;
-        final RectF o = new RectF();
+        final float rong;            // chỗ chiếm trong hàng (đơn vị = 1/10 bề ngang)
+        float than = -1;             // bề rộng phím nhìn thấy (đơn vị), -1 = rong − khe; nhỏ hơn → khe rộng kiểu iPhone
+        int canh = 0;                // than nhỏ hơn chỗ: -1 sát trái, 1 sát phải
+        boolean xanh = false;        // hàng phép tính riêng của Tài Chính Xanh
+        final RectF o = new RectF();         // phím vẽ
+        final RectF vung = new RectF();      // vùng chạm (cả khe) → chạm khe vẫn ăn phím gần nhất, không có chỗ chết
         Phim(String ma, float rong) { this.ma = ma; this.rong = rong; }
+        Phim(String ma, float rong, float than, int canh) { this(ma, rong); this.than = than; this.canh = canh; }
         boolean dacBiet() { return ma.length() > 1 || ma.isEmpty(); }
     }
 
@@ -52,8 +57,9 @@ public class BanPhimView extends View {
     private final Paint chu = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bong = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float dp;
-    private final float caoPhim, khe, bo;
-    private float caoHang;           // cao mỗi hàng của trang đang hiện (trang ít hàng thì hàng cao hơn, bàn phím không nhảy)
+    // kích thước theo tỷ lệ bàn phím iPhone (đo từ ảnh Boss gửi), tính lại theo bề ngang máy:
+    // bước phím = ngang/10 · khe ngang = 14% bước · phím cao = 1,19 × bề rộng phím · khe dọc = 1,85 × khe ngang
+    private float khe, caoPhim, kheDoc, leTren, bo;
 
     // ---- kéo phím cách để dời con trỏ ----
     private final float[] spaceX = new float[10];     // x lúc bắt đầu / lần dời gần nhất, theo từng ngón
@@ -89,10 +95,7 @@ public class BanPhimView extends View {
     public BanPhimView(Context c) {
         super(c);
         dp = c.getResources().getDisplayMetrics().density;
-        caoPhim = 52 * dp;
-        khe = 5 * dp;
-        bo = 7 * dp;
-        caoHang = caoPhim;
+        tinhCo(c.getResources().getDisplayMetrics().widthPixels);
         buocKeo = 10 * dp;     // trượt 10dp = dời 1 chữ
         nguongKeo = 12 * dp;   // trượt quá 12dp mới tính là kéo (chạm lệch nhẹ vẫn là gõ cách)
         chu.setTextAlign(Paint.Align.CENTER);
@@ -106,9 +109,9 @@ public class BanPhimView extends View {
         r2.add(new Phim("", 0.5f));
         trangChu.add(r2);
         List<Phim> r3 = new ArrayList<>();
-        r3.add(new Phim(SHIFT, 1.5f));
+        r3.add(new Phim(SHIFT, 1.5f, THAN_DB, -1));          // ⇧ / ⌫ hẹp, khe tới Z / M rộng như iPhone
         for (String s : "z x c v b n m".split(" ")) r3.add(new Phim(s, 1));
-        r3.add(new Phim(DEL, 1.5f));
+        r3.add(new Phim(DEL, 1.5f, THAN_DB, 1));
         trangChu.add(r3);
         trangChu.add(hangDuoi(SO, "."));
 
@@ -123,6 +126,7 @@ public class BanPhimView extends View {
         hang(trangKH, "1 2 3 4 5 6 7 8 9 0");
         hang(trangKH, "_ \\ | ~ < > $ ¥ € •");
         hang(trangKH, "£ ° × ÷ ± ≈ ≠ ≤ ≥ …");
+        for (Phim p : trangKH.get(trangKH.size() - 1)) p.xanh = true;      // hàng phép tính: tô xanh
         trangKH.add(hangDau(SO));
         trangKH.add(hangDuoiKH());
 
@@ -130,12 +134,15 @@ public class BanPhimView extends View {
         setHapticFeedbackEnabled(true);
     }
 
+    /** phím đặc biệt ⇧ ⌫ #+= 123 trên iPhone rộng 166/142 bước */
+    private static final float THAN_DB = 1.165f;
+
     /** hàng 4 kiểu iPhone: [đổi trang] . , ? ! ' [⌫] */
     private static List<Phim> hangDau(String doiTrang) {
         List<Phim> r = new ArrayList<>();
-        r.add(new Phim(doiTrang, 1.5f));
+        r.add(new Phim(doiTrang, 1.5f, THAN_DB, -1));
         for (String s : ". , ? ! '".split(" ")) r.add(new Phim(s, 1.4f));
-        r.add(new Phim(DEL, 1.5f));
+        r.add(new Phim(DEL, 1.5f, THAN_DB, 1));
         return r;
     }
 
@@ -154,12 +161,13 @@ public class BanPhimView extends View {
 
     private static List<Phim> hangDuoi(String doiTrang, String cham) {
         List<Phim> r = new ArrayList<>();
-        r.add(new Phim(doiTrang, 1.5f));
+        // chia gần iPhone (123 1,25 · Space rộng · Nhập to) nhưng giữ VI, 🎤, "." của GoTat
+        r.add(new Phim(doiTrang, 1.25f));
         r.add(new Phim(VE, 1));
         r.add(new Phim(MIC, 1));
         r.add(new Phim(SPACE, 4));
         r.add(new Phim(cham, 1));
-        r.add(new Phim(ENTER, 1.5f));
+        r.add(new Phim(ENTER, 1.75f));
         return r;
     }
 
@@ -208,9 +216,20 @@ public class BanPhimView extends View {
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        int n = trangChu.size();                  // cao theo trang chữ (5 hàng: có hàng số)
-        int hgt = (int) (n * caoPhim + (n + 1) * khe + 2 * bo);
+        if (w > 0) tinhCo(w);
+        int n = trangChu.size();                  // cả 3 trang đều 5 hàng
+        int hgt = (int) (leTren + n * caoPhim + (n - 1) * kheDoc + bo);
         setMeasuredDimension(w, hgt);
+    }
+
+    /** tính cỡ phím theo bề ngang (tỷ lệ iPhone); xoay ngang thì giới hạn chiều cao cho khỏi to quá */
+    private void tinhCo(float w) {
+        float buoc = w / 10f;
+        khe = buoc * 0.14f;
+        caoPhim = Math.max(38 * dp, Math.min(54 * dp, (buoc - khe) * 1.19f));
+        kheDoc = khe * 1.85f;
+        leTren = kheDoc * 0.8f;
+        bo = kheDoc * 0.8f;
     }
 
     @Override
@@ -219,19 +238,23 @@ public class BanPhimView extends View {
     private void tinhViTri() {
         float w = getWidth();
         if (w <= 0) return;
-        int n = trang.size(), nMax = trangChu.size();
-        caoHang = (nMax * caoPhim + (nMax - n) * khe) / n;
-        float y = bo;
+        float donVi = w / 10f;                  // mọi hàng chia theo 10 đơn vị; lề trái/phải = ½ khe như iPhone
+        float y = leTren;
         for (List<Phim> r : trang) {
             float tong = 0;
             for (Phim p : r) tong += p.rong;
-            float donVi = (w - 2 * khe) / 10f;   // mọi hàng chia theo 10 đơn vị
-            float x = khe + (10 - tong) * donVi / 2;
+            float x = (10 - tong) * donVi / 2;
             for (Phim p : r) {
-                p.o.set(x + khe / 2, y, x + p.rong * donVi - khe / 2, y + caoHang);
+                float trai = x + khe / 2, phai = x + p.rong * donVi - khe / 2;
+                if (p.than > 0) {
+                    float rong = p.than * donVi - khe;
+                    if (p.canh < 0) phai = trai + rong; else if (p.canh > 0) trai = phai - rong;
+                }
+                p.o.set(trai, y, phai, y + caoPhim);
+                p.vung.set(x, y - kheDoc / 2, x + p.rong * donVi, y + caoPhim + kheDoc / 2);
                 x += p.rong * donVi;
             }
-            y += caoHang + khe;
+            y += caoPhim + kheDoc;
         }
     }
 
@@ -251,7 +274,7 @@ public class BanPhimView extends View {
     }
 
     private void vePhim(Canvas c) {
-        float r = 7 * dp;
+        float r = Math.min(7 * dp, (getWidth() / 10f - khe) * 0.16f);   // bo góc theo cỡ phím
         for (List<Phim> hang : trang) {
             for (Phim p : hang) {
                 if (p.ma.isEmpty()) continue;
@@ -260,6 +283,7 @@ public class BanPhimView extends View {
                 if (p.ma.equals(MIC)) { veMicPhim(c, p, bam, r); continue; }
                 int mau;
                 if (p.ma.equals(ENTER)) mau = bam ? 0xFF237A43 : 0xFF2E9E57;
+                else if (p.xanh) mau = bam ? 0xFFC9E8D3 : 0xFFE8F5EC;
                 else if (p.dacBiet() && !p.ma.equals(SPACE)) mau = bam ? 0xFFB4BAC2 : 0xFFD0D4DA;
                 else mau = bam ? 0xFFD0D4DA : 0xFFFFFFFF;
                 bong.setColor(0x33000000);
@@ -345,6 +369,7 @@ public class BanPhimView extends View {
             case ENTER: t = nhanEnter; co = nhanEnter.length() > 1 ? 14 * dp : 22 * dp; mau = 0xFFFFFFFF; dam = true; break;
             default:
                 t = shift > 0 ? p.ma.toUpperCase() : p.ma;
+                if (p.xanh) mau = 0xFF2E9E57;
         }
         chu.setTextSize(co);
         chu.setColor(mau);
@@ -362,15 +387,15 @@ public class BanPhimView extends View {
         for (List<Phim> hang : trang) {
             for (Phim p : hang) {
                 if (p.ma.isEmpty()) continue;
-                if (p.o.contains(x, y)) return p;
-                // chạm vào khe giữa 2 phím → phím gần nhất
+                if (p.o.contains(x, y) || p.vung.contains(x, y)) return p;
+                // chạm ngoài mọi vùng (mép bàn phím) → phím gần nhất
                 float dx = Math.max(Math.max(p.o.left - x, 0), x - p.o.right);
                 float dy = Math.max(Math.max(p.o.top - y, 0), y - p.o.bottom);
                 float d = dx * dx + dy * dy;
                 if (d < kc) { kc = d; gan = p; }
             }
         }
-        return kc < (khe * 2) * (khe * 2) ? gan : null;
+        return kc < (kheDoc * 2) * (kheDoc * 2) ? gan : null;
     }
 
     @Override
