@@ -295,7 +295,17 @@ public class BanPhimView extends View {
             case SO: t = "?123"; co = 15 * dp; break;
             case CHU: t = "ABC"; co = 15 * dp; break;
             case VE: t = tiengViet ? "VI" : "EN"; co = 15 * dp; dam = true; mau = tiengViet ? 0xFF2E9E57 : 0xFF5F6368; break;
-            case SPACE: t = tiengViet ? "🍀 GoTat" : "GoTat · EN"; co = 13 * dp; mau = 0xFF80868B; break;
+            case SPACE: {                 // 2 dòng: tên + số điện thoại
+                chu.setFakeBoldText(true);
+                chu.setTextSize(13 * dp);
+                chu.setColor(0xFF5F6368);
+                c.drawText("Tài Chính Xanh", p.o.centerX(), p.o.centerY() - 2 * dp, chu);
+                chu.setFakeBoldText(false);
+                chu.setTextSize(11.5f * dp);
+                chu.setColor(0xFF80868B);
+                c.drawText("0961.390.340", p.o.centerX(), p.o.centerY() + 13 * dp, chu);
+                return;
+            }
             case ENTER: t = nhanEnter; co = nhanEnter.length() > 1 ? 14 * dp : 22 * dp; mau = 0xFFFFFFFF; dam = true; break;
             default:
                 t = shift > 0 ? p.ma.toUpperCase() : p.ma;
