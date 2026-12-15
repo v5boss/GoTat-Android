@@ -11,8 +11,9 @@ android {
         minSdk 24
         targetSdk 34
         // mỗi lần GitHub build tự tăng số bản (để cài đè bản cũ được)
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+        def soBan = System.getenv('GITHUB_RUN_NUMBER') ?: '1'
+        versionCode soBan.toInteger()
+        versionName "1.0.${soBan}"
     }
 
     // ký bằng 1 khoá cố định trong repo → bản mới cài đè bản cũ, không phải gỡ
