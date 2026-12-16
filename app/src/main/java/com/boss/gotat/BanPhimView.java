@@ -121,9 +121,9 @@ public class BanPhimView extends View {
         // 2 trang ký hiệu theo bàn phím iPhone tiếng Việt (₫ thay $), mỗi trang 5 hàng như trang chữ →
         // hàng số trên cùng và hàng micro / Space / Enter dưới cùng đứng yên ở cả 3 trang
         hang(trangSo, "1 2 3 4 5 6 7 8 9 0");
-        hang(trangSo, "- / : ; ( ) ₫ & @ \"");
         hang(trangSo, "£ ° × ÷ ± ≈ ≠ ≤ ≥ …");
-        for (Phim p : trangSo.get(trangSo.size() - 1)) p.xanh = true;      // hàng phép tính riêng TCX: tô xanh
+        for (Phim p : trangSo.get(trangSo.size() - 1)) p.xanh = true;      // hàng phép tính riêng TCX: tô xanh, ngay dưới hàng số
+        hang(trangSo, "- / : ; ( ) ₫ & @ \"");
         trangSo.add(hangDau(KH));
         trangSo.add(hangDuoiKH());
 

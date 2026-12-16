@@ -3,7 +3,10 @@ package com.boss.gotat;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
 import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.Bundle;
@@ -342,10 +345,58 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
             sr.setRecognitionListener(ngheGiong);
         }
         lanIm = 0;
-        camTieng();
         rung();
+        boolean coTieng = phatTach();          // "tách" nhẹ trước, rồi mới câm loa (giấu bíp Google) và nghe
         banPhim.batNghe(true);
-        nghe();
+        h.postDelayed(() -> {
+            if (banPhim == null || !banPhim.dangNghe()) return;
+            camTieng();
+            nghe();
+        }, coTieng ? 120 : 0);
+    }
+
+    // ---- tiếng "tách" khi bật micro: 2 nốt đi lên ~90ms, tự tạo, âm lượng nhỏ ----
+    private static short[] tiengTach;
+
+    private static short[] taoTach() {
+        int hz = 44100;
+        int n1 = hz * 40 / 1000, n2 = hz * 50 / 1000;
+        short[] a = new short[n1 + n2];
+        for (int i = 0; i < a.length; i++) {
+            boolean dau = i < n1;
+            int j = dau ? i : i - n1, n = dau ? n1 : n2;
+            double f = dau ? 880 : 1320;
+            double t = i / (double) hz;
+            double env = Math.min(1, j / (hz * 0.004)) * Math.min(1, (n - j) / (hz * 0.012));   // vào / ra êm, không "bụp"
+            a[i] = (short) (Math.sin(2 * Math.PI * f * t) * env * 0.3 * Short.MAX_VALUE);
+        }
+        return a;
+    }
+
+    /** phát tiếng "tách"; máy đang im lặng / rung thì thôi. Trả về true nếu có phát */
+    private boolean phatTach() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return false;
+            if (tiengTach == null) tiengTach = taoTach();
+            AudioTrack at = new AudioTrack.Builder()
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                    .setAudioFormat(new AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(44100)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setBufferSizeInBytes(tiengTach.length * 2)
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .build();
+            at.write(tiengTach, 0, tiengTach.length);
+            at.play();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> { try { at.release(); } catch (Exception ignored) { } }, 400);   // handler riêng: tatNghe không xoá mất
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void nghe() {

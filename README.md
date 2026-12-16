@@ -70,3 +70,8 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 
 ### 16/12 · Ký hiệu đúng thứ tự iPhone (v1.0.18)
 - **BanPhimView.java**: trang 123 = 1–0 · `- / : ; ( ) ₫ & @ "` · hàng phép tính xanh · `#+= . , ? ! ' ⌫`; trang #+= = 1–0 · `[ ] { } # % ^ * + =` · `_ \ | ~ < > $ ¥ € •` · `123 . , ? ! ' ⌫`. Bản cũ: `NhatKy/truoc_kyhieu2_16-12/`.
+
+### 16/12 · Hàng xanh lên dưới hàng số + tiếng "tách" khi bật micro (v1.0.19)
+- **BanPhimView.java**: trang 123 = 1–0 · hàng phép tính xanh · `- / : ; ( ) ₫ & @ "` · `#+= . , ? ! ' ⌫`.
+- **GoTatIME.java**: chạm 🎤 → rung + tiếng "tách" 2 nốt (880→1320Hz, 90ms, 30%, AudioTrack tự tạo, bỏ qua khi máy im lặng/rung); 120ms sau mới câm loa + nghe.
+- Bản cũ: `NhatKy/truoc_amthanh_16-12/`.

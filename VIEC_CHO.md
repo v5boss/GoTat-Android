@@ -196,3 +196,13 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - Trang #+= giống hệt iPhone (thêm hàng số trên cùng); trang 123 giống iPhone + chen hàng phép tính xanh vào chỗ trống.
   - Giữ dấu nháy thẳng `" '` (iPhone cong ″ ′) cho dán web/Excel không lỗi.
 - 15:15 Boss: "sửa file".
+
+## 18. Hàng xanh đôn lên ngay dưới hàng số (16/12 15:19) — ✅ ĐÃ SỬA 16/12 15:25 (v1.0.19)
+- Trang 123 mới: `1–0` · **`£ ° × ÷ ± ≈ ≠ ≤ ≥ …` (xanh)** · `- / : ; ( ) ₫ & @ "` · `#+= . , ? ! ' ⌫` · `ABC 🎤 Space ↵`. Trang #+= giữ nguyên.
+
+## 19. Âm thanh nhỏ khi bắt đầu micro (16/12 15:20) — ✅ ĐÃ SỬA 16/12 15:25 (v1.0.19)
+- Lưu ý hiện trạng: lúc bật micro GoTat câm loa (nhạc, hệ thống, thông báo) để giấu tiếng bíp của Google (#v1.0.5) → âm của GoTat phải phát **trước** khi câm.
+- Thiết kế chốt: tiếng "tách" nhẹ 2 nốt đi lên (~90ms, êm, âm lượng ~30%, tự tạo trong app, không lấy âm Google) phát ngay khi chạm 🎤, cùng lúc rung; ~120ms sau mới câm loa + bắt đầu nghe → không lẫn bíp Google, không thu nhầm tiếng của chính nó.
+- Máy đang để chế độ im lặng / rung → không phát (chỉ rung).
+- Chỉ lúc bắt đầu; lúc tắt micro giữ rung như cũ.
+- 15:20 Boss: "sửa file" → #18 + #19.
