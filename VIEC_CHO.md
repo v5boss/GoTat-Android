@@ -187,3 +187,12 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - **bỏ phím "."** (iPhone không có) → hết bấm lộn; thêm như iPhone: **chạm Space 2 lần nhanh (< 0,5s) sau chữ = ". "** + viết hoa chữ sau; "." vẫn có ở trang # (hàng 4).
   - giữ lâu # = đổi Việt/Anh (như #15).
 - 06:59 Boss: "sửa file" → làm bản kiểu iPhone.
+
+## 17. Phân bổ toàn bộ ký hiệu lại như iPhone (16/12 15:13) — ✅ ĐÃ SỬA 16/12 15:17 (v1.0.18)
+- Hiện trạng v1.0.17: trang 123 = 1–0 · `- / : ; ( ) ₫ & @ "` · `[ ] { } # % ^ * + =` · `#+= . , ? ! ' ⌫`; trang #+= = 1–0 · `_ \ | ~ < > $ ¥ € •` · `£ ° × ÷ ± ≈ ≠ ≤ ≥ …` (xanh) · `123 . , ? ! ' ⌫`. → `[ ] { } # % ^ * + =` đang nằm sai trang so với iPhone.
+- Thiết kế chốt (đúng thứ tự iPhone, giữ 5 hàng để khỏi giật, hàng số trên cùng đứng yên):
+  - Trang 123: `1–0` · `- / : ; ( ) ₫ & @ "` · **`£ ° × ÷ ± ≈ ≠ ≤ ≥ …` (xanh, riêng TCX)** · `#+= . , ? ! ' ⌫` · `ABC 🎤 Space ↵`
+  - Trang #+=: `1–0` · `[ ] { } # % ^ * + =` · `_ \ | ~ < > $ ¥ € •` · `123 . , ? ! ' ⌫` · `ABC 🎤 Space ↵`
+  - Trang #+= giống hệt iPhone (thêm hàng số trên cùng); trang 123 giống iPhone + chen hàng phép tính xanh vào chỗ trống.
+  - Giữ dấu nháy thẳng `" '` (iPhone cong ″ ′) cho dán web/Excel không lỗi.
+- 15:15 Boss: "sửa file".

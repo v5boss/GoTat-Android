@@ -67,3 +67,6 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 - **BanPhimView.java**: hàng dưới cả 3 trang `# / ABC 1,25 · 🎤 1,25 · Space 5 · ↵ 2,5` (như iPhone 123 · 😀 · Space · Nhập); bỏ phím ".".
 - **GoTatIME.java**: chạm Space 2 lần trong 0,5s sau chữ/số → ". " + viết hoa chữ sau (như iPhone).
 - Bản cũ: `NhatKy/truoc_iphone_duoi_16-12/`.
+
+### 16/12 · Ký hiệu đúng thứ tự iPhone (v1.0.18)
+- **BanPhimView.java**: trang 123 = 1–0 · `- / : ; ( ) ₫ & @ "` · hàng phép tính xanh · `#+= . , ? ! ' ⌫`; trang #+= = 1–0 · `[ ] { } # % ^ * + =` · `_ \ | ~ < > $ ¥ € •` · `123 . , ? ! ' ⌫`. Bản cũ: `NhatKy/truoc_kyhieu2_16-12/`.

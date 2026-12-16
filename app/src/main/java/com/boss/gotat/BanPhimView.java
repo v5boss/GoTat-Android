@@ -122,14 +122,14 @@ public class BanPhimView extends View {
         // hàng số trên cùng và hàng micro / Space / Enter dưới cùng đứng yên ở cả 3 trang
         hang(trangSo, "1 2 3 4 5 6 7 8 9 0");
         hang(trangSo, "- / : ; ( ) ₫ & @ \"");
-        hang(trangSo, "[ ] { } # % ^ * + =");
+        hang(trangSo, "£ ° × ÷ ± ≈ ≠ ≤ ≥ …");
+        for (Phim p : trangSo.get(trangSo.size() - 1)) p.xanh = true;      // hàng phép tính riêng TCX: tô xanh
         trangSo.add(hangDau(KH));
         trangSo.add(hangDuoiKH());
 
         hang(trangKH, "1 2 3 4 5 6 7 8 9 0");
+        hang(trangKH, "[ ] { } # % ^ * + =");                              // trang #+= y hệt iPhone
         hang(trangKH, "_ \\ | ~ < > $ ¥ € •");
-        hang(trangKH, "£ ° × ÷ ± ≈ ≠ ≤ ≥ …");
-        for (Phim p : trangKH.get(trangKH.size() - 1)) p.xanh = true;      // hàng phép tính: tô xanh
         trangKH.add(hangDau(SO));
         trangKH.add(hangDuoiKH());
 
