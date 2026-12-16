@@ -75,3 +75,8 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 - **BanPhimView.java**: trang 123 = 1–0 · hàng phép tính xanh · `- / : ; ( ) ₫ & @ "` · `#+= . , ? ! ' ⌫`.
 - **GoTatIME.java**: chạm 🎤 → rung + tiếng "tách" 2 nốt (880→1320Hz, 90ms, 30%, AudioTrack tự tạo, bỏ qua khi máy im lặng/rung); 120ms sau mới câm loa + nghe.
 - Bản cũ: `NhatKy/truoc_amthanh_16-12/`.
+
+### 16/12 · Bàn phím số cho ô OTP / PIN / SĐT (v1.0.20)
+- **BanPhimView.java**: trang `trangPhim` 4 hàng phím to (1–9, ABC · 0 · ./+ · ↵ cao 2 hàng, ⌫, ␣), cao bằng bàn phím thường; `datBanPhimSo(phimThem)`; hàng tự giãn khi trang ít hàng.
+- **GoTatIME.java**: ô SĐT → số + "+", ô số → số (+ "." nếu thập phân), ô chữ có gợi ý/nhãn OTP, mã xác nhận/thực/minh, verification, PIN, passcode, one-time → số. `laOMa()`.
+- Bản cũ: `NhatKy/truoc_banphimso_16-12/`.

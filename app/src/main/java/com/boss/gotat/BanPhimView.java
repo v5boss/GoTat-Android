@@ -34,6 +34,7 @@ public class BanPhimView extends View {
         float than = -1;             // bề rộng phím nhìn thấy (đơn vị), -1 = rong − khe; nhỏ hơn → khe rộng kiểu iPhone
         int canh = 0;                // than nhỏ hơn chỗ: -1 sát trái, 1 sát phải
         boolean xanh = false;        // hàng phép tính riêng của Tài Chính Xanh
+        boolean cao2 = false;        // phím cao 2 hàng (↵ bàn phím số)
         final RectF o = new RectF();         // phím vẽ
         final RectF vung = new RectF();      // vùng chạm (cả khe) → chạm khe vẫn ăn phím gần nhất, không có chỗ chết
         Phim(String ma, float rong) { this.ma = ma; this.rong = rong; }
@@ -44,6 +45,7 @@ public class BanPhimView extends View {
     private final List<List<Phim>> trangChu = new ArrayList<>();
     private final List<List<Phim>> trangSo = new ArrayList<>();     // trang 123 (giống iPhone)
     private final List<List<Phim>> trangKH = new ArrayList<>();     // trang #+=
+    private final List<List<Phim>> trangPhim = new ArrayList<>();   // bàn phím số kiểu điện thoại (ô OTP, PIN, số, SĐT)
     private List<List<Phim>> trang;
 
     private Nghe nghe;
@@ -131,10 +133,30 @@ public class BanPhimView extends View {
         hang(trangKH, "[ ] { } # % ^ * + =");                              // trang #+= y hệt iPhone
         hang(trangKH, "_ \\ | ~ < > $ ¥ € •");
         trangKH.add(hangDau(SO));
+
+        // bàn phím số: 4 hàng phím to, cao bằng bàn phím thường
+        trangPhim.add(hangPhim("1 2 3", new Phim(DEL, 2.2f)));
+        trangPhim.add(hangPhim("4 5 6", new Phim(SPACE, 2.2f)));
+        Phim nhap = new Phim(ENTER, 2.2f);
+        nhap.cao2 = true;
+        trangPhim.add(hangPhim("7 8 9", nhap));
+        List<Phim> cuoi = new ArrayList<>();
+        cuoi.add(new Phim(CHU, 2.6f));
+        cuoi.add(new Phim("0", 2.6f));
+        cuoi.add(new Phim("", 2.6f));                // ./+ tuỳ ô — đặt ở datBanPhimSo()
+        cuoi.add(new Phim("", 2.2f));                // chỗ của ↵ cao 2 hàng
+        trangPhim.add(cuoi);
         trangKH.add(hangDuoiKH());
 
         trang = trangChu;
         setHapticFeedbackEnabled(true);
+    }
+
+    private static List<Phim> hangPhim(String so, Phim phai) {
+        List<Phim> r = new ArrayList<>();
+        for (String c : so.split(" ")) r.add(new Phim(c, 2.6f));
+        r.add(phai);
+        return r;
     }
 
     /** phím đặc biệt ⇧ ⌫ #+= 123 trên iPhone rộng 166/142 bước */
@@ -180,6 +202,13 @@ public class BanPhimView extends View {
     public void datNhanEnter(String s) { nhanEnter = s; invalidate(); }
 
     public void trangSo(boolean so) { datTrang(so ? trangSo : trangChu); }
+
+    /** mở bàn phím số; phimThem = "+" (ô SĐT), "." (ô số thập phân) hoặc "" (OTP / PIN) */
+    public void datBanPhimSo(String phimThem) {
+        List<Phim> cuoi = trangPhim.get(3);
+        cuoi.set(2, new Phim(phimThem, 2.6f));
+        datTrang(trangPhim);
+    }
 
     private void datTrang(List<List<Phim>> t) { trang = t; tinhViTri(); invalidate(); }
 
@@ -251,6 +280,8 @@ public class BanPhimView extends View {
         if (w <= 0) return;
         float donVi = w / 10f;                  // mọi hàng chia theo 10 đơn vị; lề trái/phải = ½ khe như iPhone
         float y = leTren;
+        int n = trang.size(), nMax = trangChu.size();
+        float ch = (nMax * caoPhim + (nMax - n) * kheDoc) / n;   // trang ít hàng (bàn phím số) → phím cao hơn, tổng chiều cao không đổi
         for (List<Phim> r : trang) {
             float tong = 0;
             for (Phim p : r) tong += p.rong;
@@ -261,8 +292,9 @@ public class BanPhimView extends View {
                     float rong = p.than * donVi - khe;
                     if (p.canh < 0) phai = trai + rong; else if (p.canh > 0) trai = phai - rong;
                 }
-                p.o.set(trai, y, phai, y + caoPhim);
-                p.vung.set(x, y - kheDoc / 2, x + p.rong * donVi, y + caoPhim + kheDoc / 2);
+                float day = y + ch + (p.cao2 ? ch + kheDoc : 0);
+                p.o.set(trai, y, phai, day);
+                p.vung.set(x, y - kheDoc / 2, x + p.rong * donVi, day + kheDoc / 2);
                 x += p.rong * donVi;
             }
             // phím hẹp (⇧ ⌫ # . …) chừa khe rộng: vùng chạm chia đôi khe → chạm lệch vào khe ăn phím bên cạnh
@@ -277,7 +309,7 @@ public class BanPhimView extends View {
                     p.vung.right = bien; r.get(k + 1).vung.left = bien;
                 }
             }
-            y += caoPhim + kheDoc;
+            y += ch + kheDoc;
         }
     }
 
@@ -368,7 +400,7 @@ public class BanPhimView extends View {
 
     private void veNhan(Canvas c, Phim p) {
         String t;
-        float co = 25 * dp * tl;
+        float co = (trang == trangPhim ? 30 : 25) * dp * tl;   // bàn phím số: số to hơn
         int mau = 0xFF202124;
         boolean dam = false;
         switch (p.ma) {
@@ -387,6 +419,7 @@ public class BanPhimView extends View {
             case KH: t = "#+="; co = 16 * dp * tl; dam = true; break;
             case CHU: t = "ABC"; co = 16 * dp * tl; dam = true; break;
             case SPACE: {                 // 2 dòng: tên + số điện thoại
+                if (p.rong < 3) { t = "␣"; co = 22 * dp * tl; mau = 0xFF5F6368; break; }   // bàn phím số: phím cách nhỏ
                 chu.setFakeBoldText(true);
                 chu.setTextSize(14 * dp * tl);
                 chu.setColor(0xFF2E9E57);         // cùng màu nền phím Enter

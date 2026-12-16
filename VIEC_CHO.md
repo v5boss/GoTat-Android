@@ -206,3 +206,19 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
 - Máy đang để chế độ im lặng / rung → không phát (chỉ rung).
 - Chỉ lúc bắt đầu; lúc tắt micro giữ rung như cũ.
 - 15:20 Boss: "sửa file" → #18 + #19.
+
+## 20. Ô nhập mã OTP → bàn phím số kiểu điện thoại (16/12 21:38) — ✅ ĐÃ SỬA 16/12 21:45 (v1.0.20)
+- Hiện trạng: ô số / điện thoại (TYPE_CLASS_NUMBER, TYPE_CLASS_PHONE) mở trang 123 (có cả ký hiệu, số nhỏ). Ô OTP dạng chữ (web, vài app) vẫn mở bàn phím chữ.
+- Thiết kế chốt: trang mới **bàn phím số**, cao bằng bàn phím thường (khỏi giật), 4 hàng phím to:
+  ```
+  [  1  ][  2  ][  3  ][ ⌫ ]
+  [  4  ][  5  ][  6  ][ ␣ ]
+  [  7  ][  8  ][  9  ][   ]
+  [ ABC ][  0  ][ ./+ ][ ↵ ]   (↵ cao 2 hàng)
+  ```
+  - cột số rộng 2,6 · cột phải 2,2; số to 28dp; ⌫ giữ = xoá liên tục; ↵ xanh (Xong / Tiếp / Gửi theo ô).
+  - phím thứ 3 hàng cuối: ô điện thoại = `+`, ô số thập phân = `.`, ô OTP / PIN = để trống (không bấm).
+  - ABC → bàn phím chữ (khi cần gõ chữ); bàn phím đóng / ô mới → tự chọn lại.
+- Tự bật khi: ô số, ô điện thoại, ô PIN số (NUMBER_PASSWORD), **và** ô chữ mà gợi ý / nhãn ô có "OTP", "mã xác nhận", "mã xác thực", "mã OTP", "code", "PIN", "verification". Ô mật khẩu chữ thường giữ bàn phím chữ.
+- Ô OTP trên web không ghi rõ gì thì chưa nhận ra được → bấm # vẫn ra trang 123 như cũ.
+- 21:38 Boss: "sửa file". Bỏ từ khoá "code" chung chung (dính "mã khuyến mãi / promo code" có chữ) — chỉ nhận OTP, mã xác nhận/thực/minh, verification, PIN, passcode, one-time.

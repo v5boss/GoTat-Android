@@ -114,8 +114,11 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
                 || kieu == InputType.TYPE_TEXT_VARIATION_URI;
 
         if (banPhim != null) {
-            banPhim.trangSo(lop == InputType.TYPE_CLASS_NUMBER || lop == InputType.TYPE_CLASS_PHONE
-                    || lop == InputType.TYPE_CLASS_DATETIME);
+            if (lop == InputType.TYPE_CLASS_PHONE) banPhim.datBanPhimSo("+");
+            else if (lop == InputType.TYPE_CLASS_NUMBER)
+                banPhim.datBanPhimSo((info.inputType & InputType.TYPE_NUMBER_FLAG_DECIMAL) != 0 ? "." : "");
+            else if (lop == InputType.TYPE_CLASS_TEXT && laOMa(info)) banPhim.datBanPhimSo("");
+            else banPhim.trangSo(lop == InputType.TYPE_CLASS_DATETIME);
             banPhim.datTiengViet(bo.ch.tiengViet && !oThuong);
             banPhim.datNhanEnter(nhanEnter(info));
         }
@@ -270,6 +273,16 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     }
 
     /** viết hoa tự động đầu câu theo ô nhập */
+    /** ô chữ mà gợi ý / nhãn / tên ô nói là mã OTP, mã xác nhận, PIN… → bàn phím số */
+    private static boolean laOMa(EditorInfo info) {
+        StringBuilder b = new StringBuilder();
+        if (info.hintText != null) b.append(info.hintText).append(' ');
+        if (info.label != null) b.append(info.label).append(' ');
+        if (info.fieldName != null) b.append(info.fieldName);
+        String t = b.toString().toLowerCase();
+        return t.matches("(?s).*(otp|mã xác (nhận|thực|minh)|ma xac (nhan|thuc|minh)|verification|verify code|\\bpin\\b|passcode|one[- ]time).*");
+    }
+
     private void capNhatHoa() {
         if (banPhim == null || bo.dangGo()) return;
         InputConnection ic = getCurrentInputConnection();
