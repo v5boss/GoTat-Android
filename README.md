@@ -62,3 +62,8 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 
 ### 16/12 · Hàng dưới mới (v1.0.16)
 - **BanPhimView.java**: hàng dưới `# 1,1 · 🎤 1 · Space 5,5 · . 0,9 (nhìn 0,7, nép phải) · ↵ 1,5`, giống nhau cả 3 trang (ABC thay #). Bỏ phím VI/EN: giữ lâu # = đổi Việt/Anh, đang EN có chữ "EN" nhỏ ở góc #. Phím hẹp chia đôi khe cho vùng chạm phím bên cạnh (Space ăn thêm nửa khe phía dấu chấm). Bản cũ: `NhatKy/truoc_hangduoi_16-12/`.
+
+### 16/12 · Hàng dưới kiểu iPhone (v1.0.17)
+- **BanPhimView.java**: hàng dưới cả 3 trang `# / ABC 1,25 · 🎤 1,25 · Space 5 · ↵ 2,5` (như iPhone 123 · 😀 · Space · Nhập); bỏ phím ".".
+- **GoTatIME.java**: chạm Space 2 lần trong 0,5s sau chữ/số → ". " + viết hoa chữ sau (như iPhone).
+- Bản cũ: `NhatKy/truoc_iphone_duoi_16-12/`.

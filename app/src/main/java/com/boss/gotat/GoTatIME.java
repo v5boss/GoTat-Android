@@ -9,6 +9,7 @@ import android.os.Vibrator;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -38,6 +39,7 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
     static String choChen = null;
     /** vừa cho phép micro xong → bàn phím hiện lại là nghe luôn */
     static boolean ngheSauKhiXin = false;
+    private long lanCach = 0;            // lúc chạm Space gần nhất (chạm 2 lần nhanh = ". ")
 
     private BanPhimView banPhim;
     private BoGo bo;
@@ -175,15 +177,32 @@ public class GoTatIME extends InputMethodService implements BanPhimView.Nghe {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         // đang bật micro mà bấm phím khác → tắt micro, giữ chữ đã nói, rồi gõ bình thường
+        if (!ma.equals(BanPhimView.SPACE)) lanCach = 0;      // phím khác xen giữa → không tính chạm Space 2 lần
         boolean vuaTatMic = banPhim != null && banPhim.dangNghe() && !ma.equals(BanPhimView.MIC);
         if (vuaTatMic) tatNghe();          // Enter lúc đang nói: chốt câu, tắt micro (rung), rồi gửi
         switch (ma) {
             case BanPhimView.DEL:
                 if (oThuong) o.phimXoa(); else bo.xoa(o);
                 break;
-            case BanPhimView.SPACE:
+            case BanPhimView.SPACE: {
+                long bay = SystemClock.uptimeMillis();
+                // như iPhone: chạm Space 2 lần nhanh sau chữ → ". " rồi viết hoa chữ sau
+                if (!oThuong && bay - lanCach < 500) {
+                    String t2 = o.truoc(2);
+                    if (t2.length() == 2 && t2.charAt(1) == ' '
+                            && (Character.isLetterOrDigit(t2.charAt(0)) || ")\"'”’".indexOf(t2.charAt(0)) >= 0)) {
+                        ic.deleteSurroundingText(1, 0);
+                        ic.commitText(". ", 1);
+                        bo.reset();
+                        lanCach = 0;
+                        if (banPhim != null) banPhim.hoaTuDong(true);
+                        return;
+                    }
+                }
                 if (oThuong) o.chen(" "); else bo.cach(o, " ");
+                lanCach = bay;
                 break;
+            }
             case BanPhimView.ENTER:
                 bamEnter(ic, !vuaTatMic);          // vừa rung báo tắt micro thì không rung thêm lần gửi
                 break;

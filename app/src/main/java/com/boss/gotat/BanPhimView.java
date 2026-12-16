@@ -116,7 +116,7 @@ public class BanPhimView extends View {
         for (String s : "z x c v b n m".split(" ")) r3.add(new Phim(s, 1));
         r3.add(new Phim(DEL, 1.5f, THAN_DB, 1));
         trangChu.add(r3);
-        trangChu.add(hangDuoi(SO, "."));
+        trangChu.add(hangDuoi(SO));
 
         // 2 trang ký hiệu theo bàn phím iPhone tiếng Việt (₫ thay $), mỗi trang 5 hàng như trang chữ →
         // hàng số trên cùng và hàng micro / Space / Enter dưới cùng đứng yên ở cả 3 trang
@@ -151,7 +151,7 @@ public class BanPhimView extends View {
 
     /** hàng dưới trang ký hiệu: y hệt trang chữ (ABC thay #) → 🎤, Space, ".", Enter đúng chỗ ở cả 3 trang */
     private static List<Phim> hangDuoiKH() {
-        return hangDuoi(CHU, ".");
+        return hangDuoi(CHU);
     }
 
     private static void hang(List<List<Phim>> t, String keys) {
@@ -160,14 +160,14 @@ public class BanPhimView extends View {
         t.add(r);
     }
 
-    private static List<Phim> hangDuoi(String doiTrang, String cham) {
+    /** hàng dưới y như iPhone: 123 · 😀 · Space · Nhập = 1,25 · 1,25 · 5 · 2,5 (GoTat: # · 🎤 · Space · ↵).
+     *  Không có phím "." → hết bấm lộn; chấm = chạm Space 2 lần nhanh (như iPhone) hoặc trang #. */
+    private static List<Phim> hangDuoi(String doiTrang) {
         List<Phim> r = new ArrayList<>();
-        // # · 🎤 · Space rộng · "." nép phải (khe rộng với Space → khỏi bấm lộn) · Enter
-        r.add(new Phim(doiTrang, 1.1f));
-        r.add(new Phim(MIC, 1));
-        r.add(new Phim(SPACE, 5.5f));
-        r.add(new Phim(cham, 0.9f, 0.7f, 1));
-        r.add(new Phim(ENTER, 1.5f));
+        r.add(new Phim(doiTrang, 1.25f));
+        r.add(new Phim(MIC, 1.25f));
+        r.add(new Phim(SPACE, 5));
+        r.add(new Phim(ENTER, 2.5f));
         return r;
     }
 

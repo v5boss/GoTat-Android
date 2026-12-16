@@ -174,3 +174,16 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
   - Đổi VI/EN khi không còn phím: **giữ lâu phím ?123** (rung nhẹ) hoặc công tắc "Gõ tiếng Việt" trong app GoTat. Đang EN thì góc phím ?123 có chữ nhỏ "EN" màu xám để biết.
 - 06:51 Boss: phím "?123" đổi nhãn thành "#" (gọn). Giữ lâu "#" = đổi VI/EN; đang EN thì góc phím "#" có chữ nhỏ "EN". Phím ở trang ký hiệu vẫn "ABC" / "123" / "#+=".
 - 06:51 Boss: "sửa file".
+
+## 16. Hàng dưới mất cân đối chỗ dấu chấm — trình bày lại cho đều (16/12 06:55) — ✅ ĐÃ SỬA 16/12 07:05 (v1.0.17, bản kiểu iPhone)
+- Lỗi v1.0.16: "." nhìn hẹp 0,7 nép phải → khe trái to, khe phải nhỏ, lệch so với các hàng trên.
+- Thiết kế chốt: hàng dưới **thẳng cột với hàng ⇧ z…m ⌫** ngay trên:
+  - `# 1,5 (dưới ⇧) · 🎤 1 (dưới z) · Space 5 (dưới x…n) · . 1 (dưới m) · ↵ 1,5 (dưới ⌫)`
+  - # và ↵ nhìn đúng cỡ ⇧ / ⌫ (hẹp 1,165, sát mép ngoài) → hai mép trái phải đối xứng; 🎤 và "." cỡ y phím chữ; mọi khe khác đều nhau.
+  - Chống bấm lộn dấu chấm bằng vùng chạm vô hình: ranh giới Space | "." dời vào trong phím chấm 1/3 → chạm mép trái dấu chấm vẫn ra dấu cách.
+  - Áp y hệt cho trang 123 / #+= (ABC thay #).
+- 06:58 Boss: khúc dưới trình bày giống iPhone (rất dễ bấm). **Thiết kế chốt thay bản trên:**
+  - hàng dưới cả 3 trang = iPhone: `# (ABC) 1,25 · 🎤 1,25 (chỗ 😀) · Space 5 · ↵ 2,5`, khe đều.
+  - **bỏ phím "."** (iPhone không có) → hết bấm lộn; thêm như iPhone: **chạm Space 2 lần nhanh (< 0,5s) sau chữ = ". "** + viết hoa chữ sau; "." vẫn có ở trang # (hàng 4).
+  - giữ lâu # = đổi Việt/Anh (như #15).
+- 06:59 Boss: "sửa file" → làm bản kiểu iPhone.
