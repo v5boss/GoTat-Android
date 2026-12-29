@@ -300,4 +300,44 @@ public final class TelexEngine {
         if (toneKey != 0) raw.append(toneKey);
         return raw.toString();
     }
+
+    // 27/12 (chép từ GoTat Mac) · Dùng khi bấm xoá: chữ còn lại trên màn hình → phím phải bấm để ra đúng chữ đó.
+    /** null = không có cách gõ nào ra chữ này */
+    public static String rawTheoChu(String chu, boolean modern) {
+        String r = toRaw(chu);
+        // chỉ lệch chỗ đặt dấu thanh (goỉ · mié, còn lại sau khi xoá chữ cuối) hoặc uơ/ươ cũng tính là khớp
+        if (tachThanh(convert(r, modern)).equals(tachThanh(chu))) return r;
+        // chữ có phím dấu để nguyên (tes, boo, thuw): phải gõ đúp phím đó để huỷ dấu
+        for (int i = 0; i < chu.length(); i++) {
+            char c = chu.charAt(i);
+            if ("sfrxjaeowd".indexOf(Character.toLowerCase(c)) < 0) continue;
+            String thu = toRaw(chu.substring(0, i)) + c + c + chu.substring(i + 1);
+            if (convert(thu, modern).equals(chu)) return thu;
+        }
+        return null;
+    }
+
+    /** "goỉ" → "goi|r" */
+    private static String tachThanh(String s) {
+        StringBuilder chu = new StringBuilder(), thanh = new StringBuilder();
+        for (int idx = 0; idx < s.length(); idx++) {
+            char ch = s.charAt(idx);
+            char k = Character.toLowerCase(ch);
+            char goc = 0; int t = -1;
+            for (Map.Entry<Character, char[]> en : TONE_FORMS.entrySet()) {
+                char[] f = en.getValue();
+                for (int j = 1; j < f.length; j++) if (f[j] == k) { goc = en.getKey(); t = j; break; }
+                if (t > 0) break;
+            }
+            if (t > 0) {
+                chu.append(Character.isUpperCase(ch) ? Character.toUpperCase(goc) : goc);
+                thanh.append(TONE_KEYS.charAt(t - 1));
+            } else {
+                chu.append(ch);
+            }
+        }
+        // huỷ dấu thanh (nguowiff → nguơif) làm ươ hiện thành uơ: coi như một
+        String c2 = chu.toString().replace("uơ", "ươ").replace("Uơ", "Ươ").replace("UƠ", "ƯƠ");
+        return c2 + "|" + thanh;
+    }
 }

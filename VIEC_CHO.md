@@ -222,3 +222,14 @@ Chế độ GHI (từ 15/12 20:47): Boss hỏi / yêu cầu gì chỉ ghi vào �
 - Tự bật khi: ô số, ô điện thoại, ô PIN số (NUMBER_PASSWORD), **và** ô chữ mà gợi ý / nhãn ô có "OTP", "mã xác nhận", "mã xác thực", "mã OTP", "code", "PIN", "verification". Ô mật khẩu chữ thường giữ bàn phím chữ.
 - Ô OTP trên web không ghi rõ gì thì chưa nhận ra được → bấm # vẫn ra trang 123 như cũ.
 - 21:38 Boss: "sửa file". Bỏ từ khoá "code" chung chung (dính "mã khuyến mãi / promo code" có chữ) — chỉ nhận OTP, mã xác nhận/thực/minh, verification, PIN, passcode, one-time.
+
+## 21. Đem các sửa lỗi gõ của GoTat Mac (27/12) sang Android (30/12 02:58) — ✅ ĐÃ SỬA 30/12 03:10 (v1.0.21)
+- Dò trên Mac (~/GoTat/GoTat_MaNguon, README 27/12 + so với ~/GoTat/truoc_2712, truoc_2712_2): chỉ KeyMonitor.swift + TelexEngine.swift đổi phần gõ; Log/AppDelegate (20/12, ghi app chặn nhập bảo mật) là riêng macOS, không cần cho Android.
+- 5 thay đổi Mac, Android (BoGo.java / TelexEngine.java) còn thiếu cả 5:
+  1. **Nhớ tới 50 từ** đã chốt bằng 1 dấu cách (Android hiện chỉ nhớ 1 từ `tuCu`) → xoá lùi qua nhiều từ, tới từ nào bỏ dấu tiếp từ đó.
+  2. **Quên từ cũ** sau Enter, Tab hoặc 2 dấu cách liền (Android: chạm Space 2 lần = ". " cũng quên).
+  3. **Sau mỗi ⌫, khopLai()**: đặt lại phím/khoá theo đúng chữ còn trên màn hình, không giữ khoá cũ (Android hiện: thử 2 cách, không khớp là khoá luôn cả từ → xoá rồi gõ lại không bỏ dấu được).
+  4. **Xoá dấu câu / số** → chữ đứng ngay trước nó lại thành từ đang gõ (`anh,` ⌫ `s` → `ánh`).
+  5. **TelexEngine.rawTheoChu** (chữ → phím cần gõ, chấp nhận lệch chỗ dấu thanh kiểu `goỉ`, `mié`, coi `uơ` = `ươ`, chữ có phím dấu để nguyên như `tes`, `boo`, `thuw` → gõ đúp phím đó) + `tachThanh`.
+- Luật Telex khi gõ thẳng không đổi. Kiểm tra: chạy lại 27 ca cũ + thêm ca xoá: `vieejt nam ⌫⌫⌫⌫ ⌫ s` (lùi về từ trước), `anh, ⌫ s → ánh`, `goir ⌫ … `, `tes ⌫`, 2 dấu cách rồi ⌫ không lấy lại từ.
+- 03:00 Boss: "sửa file". Thử lõi 29/29 (thu/Thu.java: 19 ca cũ + 10 ca xoá mới). Riêng Android: lấy lại từ cũ chỉ khi chữ ngay trước con trỏ vẫn đúng là từ đó + dấu cách (con trỏ đã chạy chỗ khác thì quên).

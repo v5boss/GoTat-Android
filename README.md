@@ -80,3 +80,8 @@ Khoá ký `app/gotat.keystore` cố định để bản mới cài đè bản c�
 - **BanPhimView.java**: trang `trangPhim` 4 hàng phím to (1–9, ABC · 0 · ./+ · ↵ cao 2 hàng, ⌫, ␣), cao bằng bàn phím thường; `datBanPhimSo(phimThem)`; hàng tự giãn khi trang ít hàng.
 - **GoTatIME.java**: ô SĐT → số + "+", ô số → số (+ "." nếu thập phân), ô chữ có gợi ý/nhãn OTP, mã xác nhận/thực/minh, verification, PIN, passcode, one-time → số. `laOMa()`.
 - Bản cũ: `NhatKy/truoc_banphimso_16-12/`.
+
+### 30/12 · Chép sửa lỗi xoá của GoTat Mac (27/12) (v1.0.21)
+- **BoGo.java**: nhớ tới 50 từ chốt bằng 1 dấu cách (`tuTruoc`), xoá lùi qua nhiều từ vẫn bỏ dấu tiếp; Enter / 2 dấu cách → quên; sau mỗi ⌫ `khopLai()` đặt lại phím theo chữ còn trên màn hình (hết khoá cả từ); xoá dấu câu/số → chữ trước nó thành từ đang gõ (`anh,` ⌫ `s` → `ánh`).
+- **TelexEngine.java**: `rawTheoChu` + `tachThanh` (chữ → phím, chấp nhận lệch chỗ dấu thanh, uơ = ươ, phím dấu gõ đúp).
+- Thử lõi: `thu/Thu.java` (javac BoGo/TelexEngine/DuLieu + Thu) 29/29. Bản cũ: `NhatKy/truoc_xoa_mac2712_30-12/`.

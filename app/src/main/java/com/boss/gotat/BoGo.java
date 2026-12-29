@@ -42,7 +42,8 @@ public final class BoGo {
     private boolean frozen = false;
     private boolean traVe = false; // từ đang hiện nguyên phím vì gõ nhầm
     private String prefixTyped = "", prefixScreen = "";   // phần đã chốt tính từ khoảng trắng (chữ tắt có dấu câu)
-    private TuCu tuCu;             // từ vừa xong trước Space/Enter
+    // 27/12 (như Mac) · các từ đã chốt bằng MỘT dấu cách, mới nhất ở cuối: xoá lùi tới đâu lấy lại từ đó để bỏ dấu tiếp
+    private final java.util.ArrayList<TuCu> tuTruoc = new java.util.ArrayList<>();
 
     public BoGo(DuLieu du) { this.du = du; }
 
@@ -53,7 +54,7 @@ public final class BoGo {
 
     public void reset() {
         raw = ""; out = ""; frozen = false; traVe = false;
-        prefixTyped = ""; prefixScreen = ""; tuCu = null;
+        prefixTyped = ""; prefixScreen = ""; tuTruoc.clear();
     }
 
     /** chữ tắt khớp — chỉ khi phần đã chốt trước đó (vd ";" của ";ok") vẫn nằm ngay trước con trỏ */
@@ -91,7 +92,6 @@ public final class BoGo {
 
     /** 1 chữ cái a–z / A–Z */
     public void chuCai(O o, String c) {
-        tuCu = null;
         String newRaw = raw + c;
         TelexEngine.KQ kq = (ch.tiengViet && !frozen)
                 ? TelexEngine.convertKQ(newRaw, ch.dauKieuMoi)
@@ -121,7 +121,6 @@ public final class BoGo {
 
     /** số, dấu câu: ngắt từ tiếng Việt nhưng vẫn thuộc chữ tắt (vd ";ok") */
     public void kyTu(O o, String c) {
-        tuCu = null;
         String shown = out;
         String fixed = finalWord(raw, out);
         if (fixed != null) shown = fixed;
@@ -145,6 +144,7 @@ public final class BoGo {
     public void cach(O o, String c) {
         String typed = prefixTyped + raw, screen = prefixScreen + out;
         String word = raw, shown = out, pT = prefixTyped, pS = prefixScreen;
+        java.util.List<TuCu> cacTuTruoc = new java.util.ArrayList<>(tuTruoc);
         reset();
         if (!ch.bungNgay) {
             DuLieu.Muc m = timTat(o, typed, screen, pS);
@@ -171,7 +171,12 @@ public final class BoGo {
         if (fixed != null) fin = fixed;
         if (!shown.isEmpty()) { o.datTam(fin); o.chot(); }
         o.chen(c);
-        if (!word.isEmpty() || !pT.isEmpty()) tuCu = new TuCu(word, fin, pT, pS, c);
+        // Enter (gửi tin, sang ô khác) và 2 dấu cách liền: không chắc chữ trên màn hình → quên (như Mac)
+        if (c.equals(" ") && (!word.isEmpty() || !pT.isEmpty())) {
+            int tu = Math.max(0, cacTuTruoc.size() - 49);
+            tuTruoc.addAll(cacTuTruoc.subList(tu, cacTuTruoc.size()));
+            tuTruoc.add(new TuCu(word, fin, pT, pS, c));
+        }
     }
 
     /** ⌫ */
@@ -186,39 +191,61 @@ public final class BoGo {
             return;
         }
         traVe = false;
-        // vừa Space xong bấm ⌫ → lấy lại từ trước để bỏ dấu tiếp (a ␣ ⌫ s → á)
-        if (raw.isEmpty() && out.isEmpty() && prefixScreen.isEmpty() && tuCu != null
-                && (tuCu.out + tuCu.cach).equals(o.truoc((tuCu.out + tuCu.cach).length()))) {   // con trỏ vẫn ngay sau từ đó
-            TuCu t = tuCu;
-            tuCu = null;
-            o.xoaTruoc(t.cach.length() + t.out.length());
-            raw = t.raw; out = t.out; prefixTyped = t.pT; prefixScreen = t.pS;
-            frozen = !(ch.tiengViet && TelexEngine.convert(raw, ch.dauKieuMoi).equals(out));
-            if (frozen) raw = out;
-            o.datTam(out);
-            return;
+        // xoá dấu cách → lấy lại từ trước để bỏ dấu tiếp (a ␣ ⌫ s → á); lùi tiếp qua nhiều từ cũng được
+        if (raw.isEmpty() && out.isEmpty() && prefixScreen.isEmpty() && !tuTruoc.isEmpty()) {
+            TuCu t = tuTruoc.get(tuTruoc.size() - 1);
+            if ((t.out + t.cach).equals(o.truoc((t.out + t.cach).length()))) {   // con trỏ vẫn ngay sau từ đó
+                tuTruoc.remove(tuTruoc.size() - 1);
+                o.xoaTruoc(t.cach.length() + t.out.length());
+                raw = t.raw; out = t.out; prefixTyped = t.pT; prefixScreen = t.pS;
+                TelexEngine.KQ kq = TelexEngine.convertKQ(raw, ch.dauKieuMoi);
+                if (!ch.tiengViet) { raw = out; frozen = true; }
+                else if (kq.chu.equals(out) && !(du != null && du.luonGiu(raw.toLowerCase()))) traVe = kq.traVe;
+                else khopLai();
+                o.datTam(out);
+                return;
+            }
+            tuTruoc.clear();                       // chữ trên màn hình đã khác → quên
         }
-        tuCu = null;
         if (!out.isEmpty()) {
             out = boChuCuoi(out);
-            if (ch.tiengViet && !frozen) {
-                // thử đổi ngược chữ → phím; không khớp thì thử "bỏ phím cuối"; cả 2 không khớp mới khoá từ
-                String[] thu = {TelexEngine.toRaw(out), raw.isEmpty() ? "" : raw.substring(0, raw.length() - 1)};
-                String chon = null;
-                for (String r : thu) if (TelexEngine.convert(r, ch.dauKieuMoi).equals(out)) { chon = r; break; }
-                if (chon != null) raw = chon; else { raw = out; frozen = true; }
-            } else {
-                raw = out;
-            }
+            khopLai();                             // 27/12 · khớp lại theo đúng chữ còn lại, không giữ khoá cũ
             o.datTam(out);
-            if (out.isEmpty()) { raw = ""; frozen = false; }
             return;
         }
         if (!prefixScreen.isEmpty()) {
+            String cu = prefixScreen;
             prefixScreen = boChuCuoi(prefixScreen);
             if (!prefixTyped.isEmpty()) prefixTyped = boChuCuoi(prefixTyped);
+            o.xoaTruoc(cu.length() - prefixScreen.length());
+            // xoá dấu câu / số → chữ đứng trước nó lại là từ đang gõ (anh, ⌫ s → ánh)
+            int k = prefixScreen.length();
+            while (k > 0 && Character.isLetter(prefixScreen.charAt(k - 1))) k--;
+            String duoi = prefixScreen.substring(k);
+            if (!duoi.isEmpty() && duoi.equals(o.truoc(duoi.length()))) {
+                prefixScreen = prefixScreen.substring(0, k);
+                prefixTyped = prefixScreen;
+                out = duoi;
+                khopLai();
+                o.xoaTruoc(duoi.length());
+                o.datTam(out);
+            }
+            return;
         }
         o.phimXoa();
+    }
+
+    /** 27/12 (như Mac) · sau khi xoá: chữ còn lại là `out` → đặt raw, frozen như vừa gõ thẳng ra chữ đó */
+    private void khopLai() {
+        if (out.isEmpty()) {
+            raw = ""; frozen = false;
+        } else if (!ch.tiengViet) {
+            raw = out;
+        } else {
+            String r = (du != null && du.luonGiu(out.toLowerCase())) ? null : TelexEngine.rawTheoChu(out, ch.dauKieuMoi);
+            if (r != null) { raw = r; frozen = false; }
+            else { raw = out; frozen = true; }
+        }
     }
 
     /** chữ cuối cùng của 1 từ khi gõ xong (ô Luôn giữ: test · ddc=đc). null = giữ nguyên */
